@@ -1,0 +1,16 @@
+session	phase	monotonic_s	interpretation
+4z97mk	app1.request	345887.09	virtual tap request
+4z97mk	app1.content-observed	345903.48	AMS non-splash content observed
+4z97mk	return1.request	345944.34	menu return to apps tap
+4z97mk	return1.top-observed	345945.90	Activity observation; exact list raster checked separately
+4z97mk	app2.request	345948.16	virtual tap request
+4z97mk	app2.top-observed	345949.81	insufficient for acceptance; subsequent image still list
+4z97mk	exit.request	345952.51	menu exit tap
+zefDUy	app1.request	346143.14	virtual tap request
+zefDUy	app1.capture-done	346164.73	reader composite captured after AMS content draw
+zefDUy	return.request	346165.87	menu return to apps tap
+zefDUy	return.focus-observed	346226.92	manual follow-up after observer interruption; not return latency
+zefDUy	app2.request	346226.92	virtual tap request
+zefDUy	app2.focus-observed	346230.70	reader window focused; not content proof
+zefDUy	app2.early-capture-done	346233.07	image still Kairos
+zefDUy	app2.settled-capture-done	346240.16	reader page visually verified

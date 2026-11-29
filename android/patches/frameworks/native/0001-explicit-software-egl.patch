@@ -1,0 +1,23 @@
+diff --git a/opengl/libs/EGL/Loader.cpp b/opengl/libs/EGL/Loader.cpp
+--- a/opengl/libs/EGL/Loader.cpp
++++ b/opengl/libs/EGL/Loader.cpp
+@@ -343,6 +343,19 @@ static void* load_system_driver(const char* kind) {
+     public:
+         static String8 find(const char* kind) {
+             String8 result;
++            // A container on a GPU-less device is not a goldfish emulator.
++            // Select libagl explicitly; directory scanning below deliberately
++            // skips it. Keep the normal hardware/emulator paths unchanged.
++            char software[PROPERTY_VALUE_MAX];
++            if (!strcmp(kind, "GLES") &&
++                    property_get("ro.hardware.egl", software, "") > 0 &&
++                    !strcmp(software, "android")) {
++#if defined(__LP64__)
++                return String8("/system/lib64/egl/libGLES_android.so");
++#else
++                return String8("/system/lib/egl/libGLES_android.so");
++#endif
++            }
+             int emulationStatus = checkGlesEmulationStatus();
+             switch (emulationStatus) {
+                 case 0:

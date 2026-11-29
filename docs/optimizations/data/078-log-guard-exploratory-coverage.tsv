@@ -1,0 +1,9 @@
+run	stage	role	category	maps	random_maps	expected_random	valid
+run-0	before	app	boot_oat	52	0	0	1
+run-0	before	app	system_fonts	137	0	0	1
+run-0	after	app	boot_oat	52	0	0	1
+run-0	after	app	system_fonts	137	0	0	1
+run-1	before	app	boot_oat	52	52	1	1
+run-1	before	app	system_fonts	137	137	1	1
+run-1	after	app	boot_oat	52	52	1	1
+run-1	after	app	system_fonts	137	137	1	1

@@ -1,0 +1,2 @@
+profile	headless	memory_mb	memory_policy	boot_random	fonts_random	rgb565	reader_format	reader_width	reader_height	request_to_app_ready_s	oom_kill	state	power_before	power_after	purpose
+weread	1	416	auto	0	0	1	4	1272	1696	41.59	0	stopped	0	0	correctness_only

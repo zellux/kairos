@@ -1,0 +1,15 @@
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -919,7 +919,10 @@
+                 networkPolicy.bindNotificationManager(notification);
+             }
+ 
+-            mSystemServiceManager.startService(DeviceStorageMonitorService.class);
++            // This service requires the MountService omitted by this flag.
++            if (!disableStorage) {
++                mSystemServiceManager.startService(DeviceStorageMonitorService.class);
++            }
+ 
+             if (!disableLocation) {
+                 traceBeginAndSlog("StartLocationManagerService");

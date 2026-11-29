@@ -1,0 +1,3 @@
+mode	touch_polls	state_file_cat_calls	state_publications	mocked_native_power_requests
+baseline	5	5	2	4
+candidate	5	0	2	4

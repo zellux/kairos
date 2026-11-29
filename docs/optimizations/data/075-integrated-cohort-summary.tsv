@@ -1,0 +1,8 @@
+run	mode	measured	profile	requested_to_app_ready_s	postboot_s	peak_bytes_at_check	limit_hits_at_check	oom_kills_at_check	network_ready	state	power_after	result
+run-0	legacy	0	kairos	30.30	12.88	402653184	2006	0	pass	stopped	0	RUN_PASS
+run-1	integrated	0	kairos	24.74	8.47	402653184	3014	0	pass	stopped	0	RUN_PASS
+run-2	legacy	1	kairos	28.98	12.52	402653184	2933	0	pass	stopped	0	RUN_PASS
+run-3	integrated	1	kairos	24.55	8.36	402653184	2495	0	pass	stopped	0	RUN_PASS
+run-4	legacy	1	kairos	27.66	11.48	402653184	2257	0	pass	stopped	0	RUN_PASS
+run-5	integrated	1	kairos	26.87	10.46	402653184	5214	0	pass	stopped	0	RUN_PASS
+run-6	integrated	0	weread	45.85	30.00	402653184	16962	0	pass	stopped	0	RUN_PASS

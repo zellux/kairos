@@ -1,0 +1,86 @@
+--- a/services/core/java/com/android/server/wm/WindowManagerService.java
++++ b/services/core/java/com/android/server/wm/WindowManagerService.java
+@@ -2854,6 +2854,17 @@
+                 mContext.checkCallingOrSelfPermission(android.Manifest.permission.STATUS_BAR)
+                         == PackageManager.PERMISSION_GRANTED;
+ 
++        // Resolve the target UID before acquiring the window lock. Package-name
++        // attributes alone are supplied by clients and are insufficient scope.
++        int kindleReaderUid = -1;
++        if (attrs != null && "1".equals(SystemProperties.get("sys.kindle.reader_rgb565", "0")) &&
++                "com.tencent.weread.eink".equals(attrs.packageName)) {
++            try {
++                kindleReaderUid = mContext.getPackageManager().getPackageUidAsUser(
++                        "com.tencent.weread.eink", UserHandle.USER_SYSTEM);
++            } catch (PackageManager.NameNotFoundException ignored) { }
++        }
++
+         long origId = Binder.clearCallingIdentity();
+         synchronized(mWindowMap) {
+             WindowState win = windowForClientLocked(session, client, false);
+@@ -2894,6 +2905,25 @@
+                     attrs.width = win.mAttrs.width;
+                     attrs.height = win.mAttrs.height;
+                 }
++
++                final boolean kindleSoftwareUi = kindleReaderUid >= 0 &&
++                        SystemProperties.getBoolean("ro.kindle.software_ui", false);
++                final int readerFormat = KindleReaderWindowFormat.choose(kindleReaderUid >= 0,
++                        kindleSoftwareUi, win.getOwningUid(), kindleReaderUid, attrs.packageName, attrs.type,
++                        attrs.flags, attrs.format, attrs.surfaceInsets.left != 0 ||
++                        attrs.surfaceInsets.top != 0 || attrs.surfaceInsets.right != 0 ||
++                        attrs.surfaceInsets.bottom != 0);
++                if (readerFormat != attrs.format && readerFormat != win.mAttrs.format) {
++                    Slog.i("KindleReaderFormat", "READER_RGB565_ALLOCATION selected=4");
++                }
++                // Select before copying attrs so repeated relayouts retain one
++                // format and producer/consumer allocation metadata agree.
++                // The fixed software backend can retain a client's requested
++                // HW flag even though ThreadedRenderer is unavailable. Avoid
++                // WindowStateAnimator forcing a translucent allocation for it.
++                attrs.flags = KindleReaderWindowFormat.effectiveFlags(attrs.flags,
++                        attrs.format, readerFormat, kindleSoftwareUi);
++                attrs.format = readerFormat;
+ 
+                 flagChanges = win.mAttrs.flags ^= attrs.flags;
+                 attrChanges = win.mAttrs.copyFrom(attrs);
+--- /dev/null
++++ b/services/core/java/com/android/server/wm/KindleReaderWindowFormat.java
+@@ -0,0 +1,37 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package com.android.server.wm;
++
++import android.graphics.PixelFormat;
++import android.view.WindowManager.LayoutParams;
++
++/** Allocation-time format selection for a default-off software-reader trial. */
++final class KindleReaderWindowFormat {
++    static int choose(boolean enabled, boolean softwareOnly, int ownerUid, int verifiedReaderUid,
++            String packageName, int type, int flags, int format, boolean hasInsets) {
++        if (!enabled || verifiedReaderUid < 0 || ownerUid != verifiedReaderUid ||
++                !"com.tencent.weread.eink".equals(packageName) ||
++                (type != LayoutParams.TYPE_BASE_APPLICATION && type != LayoutParams.TYPE_APPLICATION) ||
++                ((flags & LayoutParams.FLAG_HARDWARE_ACCELERATED) != 0 && !softwareOnly) || hasInsets ||
++                (format != PixelFormat.OPAQUE && format != PixelFormat.RGBX_8888)) return format;
++        return PixelFormat.RGB_565;
++    }
++
++    static int effectiveFlags(int flags, int requestedFormat, int selectedFormat, boolean softwareOnly) {
++        if (softwareOnly && selectedFormat == PixelFormat.RGB_565 && selectedFormat != requestedFormat) {
++            return flags & ~LayoutParams.FLAG_HARDWARE_ACCELERATED;
++        }
++        return flags;
++    }
++
++}

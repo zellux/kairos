@@ -1,0 +1,5 @@
+# Build outputs (rebuild with poc/servicemanager/build.sh)
+poc/servicemanager/out/
+.DS_Store
+__pycache__/
+android/private/

@@ -1,0 +1,262 @@
+# init script used instead of /init.rc when init runs in a container on the
+# Kindle (see the init container-mode patch). The host has already mounted
+# /system, /data, /dev, /proc and /sys, and owns the kernel, so nothing here may
+# touch global kernel state (/proc/sys, sysrq, cgroups, mounts outside the
+# container).
+#
+# Core services start automatically; display is an explicit, bounded test.
+
+import /init.environ.rc
+
+on early-init
+    write /proc/1/oom_score_adj -1000
+    mkdir /mnt 0775 root system
+
+on init
+    # Stock Android permits apps to restore their own nice priority after
+    # background work. This is per-process, not a host scheduler sysctl.
+    setrlimit 13 40 40
+    symlink /system/etc /etc
+    mkdir /dev/socket 0755 root root
+    # Unlike stock init.rc, this file never runs mount_all. Load /system's
+    # build.prop explicitly (including ro.hardware.egl=android).
+    load_system_props
+    # Avoid speculative reads of the reader odex; scoped and measured in OPT-034.
+    setprop dalvik.vm.kindle.oat_random 1
+    # Capability marker for the matching controls jar; legacy mode remains
+    # available for measured comparisons and older host bootstrap scripts.
+    setprop sys.kindle.bootstrap_version 1
+    # Empty private storage namespace scaffolding. No host USB storage is
+    # exposed; vold adds emulated storage from the private /data/media tree.
+    mkdir /storage 0755 root root
+    mkdir /mnt/runtime 0755 root root
+    mkdir /mnt/runtime/default 0755 root root
+    mkdir /mnt/runtime/default/self 0755 root root
+    mkdir /mnt/runtime/default/emulated 0755 root root
+    mkdir /mnt/runtime/read 0755 root root
+    mkdir /mnt/runtime/read/self 0755 root root
+    mkdir /mnt/runtime/write 0755 root root
+    mkdir /mnt/runtime/write/self 0755 root root
+    mkdir /mnt/media_rw 0750 root media_rw
+    mkdir /mnt/secure 0700 root root
+    mkdir /mnt/secure/asec 0700 root root
+    mkdir /mnt/asec 0755 root system
+    mkdir /mnt/obb 0755 root system
+    mkdir /mnt/expand 0771 system system
+    mkdir /mnt/user 0755 root root
+    mkdir /mnt/user/0 0755 root root
+    symlink /storage/emulated/0 /mnt/user/0/primary
+    symlink /storage/self/primary /sdcard
+
+on late-init
+    trigger post-fs-data
+    trigger boot
+
+on post-fs-data
+    chown system system /data
+    chmod 0771 /data
+    mkdir /data/misc 01771 system misc
+    mkdir /data/misc/logd 0700 logd log
+    mkdir /data/property 0700 root root
+    mkdir /data/local 0751 root root
+    mkdir /data/local/tmp 0771 shell shell
+    mkdir /data/dalvik-cache 0771 root root
+    mkdir /data/resource-cache 0771 system system
+    mkdir /data/data 0771 system system
+    mkdir /data/app 0771 system system
+    mkdir /data/app-private 0771 system system
+    mkdir /data/app-ephemeral 0771 system system
+    mkdir /data/app-lib 0771 system system
+    mkdir /data/user 0711 system system
+    mkdir /data/user_de 0711 system system
+    mkdir /data/user_de/0 0711 system system
+    symlink /data/data /data/user/0
+    mkdir /data/system 0775 system system
+    mkdir /data/system/users 0775 system system
+    mkdir /data/system/heapdump 0700 system system
+    mkdir /data/system_de 0770 system system
+    mkdir /data/system_ce 0770 system system
+    mkdir /data/system_de/0 0770 system system
+    mkdir /data/system_ce/0 0770 system system
+    mkdir /data/misc_de 01771 system misc
+    mkdir /data/misc_ce 01771 system misc
+    mkdir /data/misc_de/0 01771 system misc
+    mkdir /data/misc_ce/0 01771 system misc
+    mkdir /data/misc/user 0771 root root
+    mkdir /data/misc/keychain 0771 system system
+    mkdir /data/misc/keystore 0700 keystore keystore
+    mkdir /data/misc/gatekeeper 0700 system system
+    mkdir /data/misc/ethernet 0770 system system
+    mkdir /data/misc/kindle-capture 0700 system graphics
+    mkdir /data/misc/systemkeys 0700 system system
+    mkdir /data/misc/shared_relro 0771 shared_relro shared_relro
+    mkdir /data/misc/profiles 0771 system system
+    mkdir /data/misc/profiles/cur 0771 system system
+    mkdir /data/misc/profiles/cur/0 0771 system system
+    mkdir /data/misc/profiles/ref 0771 system system
+    mkdir /data/misc/profman 0770 system shell
+    mkdir /data/misc/zoneinfo 0775 system system
+    mkdir /data/misc/audioserver 0700 audioserver audioserver
+    mkdir /data/misc/media 0700 media media
+    mkdir /data/anr 0775 system system
+    mkdir /data/tombstones 0771 system system
+    mkdir /data/cache 0770 system cache
+    mkdir /data/media 0770 media_rw media_rw
+    mkdir /data/media/0 0770 media_rw media_rw
+    mkdir /data/misc/vold 0700 root root
+    mkdir /data/misc/vold/user_keys 0700 root root
+    mkdir /data/misc/vold/user_keys/ce 0700 root root
+    mkdir /data/misc/vold/user_keys/de 0700 root root
+
+on boot
+    start logd
+    start servicemanager
+
+# From system/core/logd/logd.rc, without cpuset (no cpuset hierarchy in the
+# container). logd.kernel/logd.auditd are off (default.prop), so it neither
+# drains the host's /proc/kmsg nor listens to the host's audit netlink.
+service logd /system/bin/logd
+    socket logd stream 0666 logd logd
+    socket logdr seqpacket 0666 logd logd
+    socket logdw dgram 0222 logd logd
+    group root system readproc
+
+# From frameworks/native/cmds/servicemanager/servicemanager.rc. Not "critical":
+# repeated crashes must not trigger a reboot while we bring things up. The
+# container's /dev/binder is the host's otherwise unused /dev/vndbinder.
+# Binder caches the first context manager's UID until reboot; our earlier PoC
+# used root, so retain that identity for subsequent boots on the same kernel.
+service servicemanager /system/bin/servicemanager
+    user root
+    group system readproc
+
+# Independent cancellation/exit UI; dies with the private PID namespace.
+service reader-controls /system/bin/app_process -Djava.class.path=/system/framework/kindle_reader_controls.jar /system/bin org.wereader.kindle.ReaderControls
+    disabled
+    oneshot
+    user root
+    group root system graphics input
+    oom_score_adjust -500
+    setenv LD_PRELOAD /system/lib/libcutils.so
+
+# Never auto-start or auto-restart graphics while sharing the host's display.
+# No stune/cpuset writes, zygote restart, or boot animation at this stage.
+service surfaceflinger /system/bin/surfaceflinger
+    disabled
+    oneshot
+    user system
+    group graphics drmrpc readproc
+
+# Preload-only stage proves ART and the zygote command protocol before forking
+# system_server. Start only one zygote service at a time: both own this socket.
+service zygote-preload /system/bin/app_process -Xzygote /system/bin --zygote
+    disabled
+    oneshot
+    oom_score_adjust 0
+    setenv LD_PRELOAD /system/lib/libcutils.so
+    socket zygote stream 0660 root system
+
+service zygote /system/bin/app_process -Xzygote /system/bin --zygote --start-system-server
+    disabled
+    oneshot
+    oom_score_adjust 0
+    # Make the memfd ashmem exports global to application linker namespaces.
+    # The eink APK bundles an old ashmem implementation in libmoai-sqlite.
+    setenv LD_PRELOAD /system/lib/libcutils.so
+    socket zygote stream 0660 root system
+
+service installd /system/bin/installd
+    disabled
+    oneshot
+    socket installd stream 0600 system system
+
+# Required batteryproperties Binder service. The default board implementation
+# only monitors power_supply; no charger-mode UI or host power management.
+service healthd /sbin/healthd
+    disabled
+    oneshot
+    group root system
+
+# The generic audio HAL has no host audio device nodes in this container.
+service audioserver /system/bin/audioserver
+    disabled
+    oneshot
+    user audioserver
+    group audio camera drmrpc inet media mediadrm net_bt net_bt_admin net_bw_acct
+
+service lmkd /system/bin/lmkd
+    disabled
+    oneshot
+    group root readproc
+    socket lmkd seqpacket 0660 system system
+
+service netd /system/bin/sh /system/etc/netd-container.sh
+    disabled
+    oneshot
+    socket netd stream 0660 root system
+    socket dnsproxyd stream 0660 root inet
+    socket mdns stream 0660 root system
+    socket fwmarkd stream 0660 root inet
+
+service vold /system/bin/vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 --fsck_untrusted_context=u:r:fsck_untrusted:s0
+    disabled
+    oneshot
+    socket vold stream 0660 root mount
+    socket cryptd stream 0660 root mount
+
+service keystore /system/bin/keystore /data/misc/keystore
+    disabled
+    oneshot
+    user keystore
+    group keystore drmrpc
+
+service gatekeeperd /system/bin/gatekeeperd /data/misc/gatekeeper
+    disabled
+    oneshot
+    user system
+    group system
+
+service framework-probe /system/bin/app_process /system/bin com.wereader.test.FrameworkProbe
+    disabled
+    oneshot
+    oom_score_adjust 0
+    setenv CLASSPATH /system/framework/kindle_framework_probe.jar
+
+service boot-probe /system/bin/app_process /system/bin com.wereader.test.FrameworkProbe --boot
+    disabled
+    oneshot
+    oom_score_adjust 0
+    setenv CLASSPATH /system/framework/kindle_framework_probe.jar
+
+# Wired guest networking also works when the host is offline; no HTTPS gate.
+service reader-network /system/bin/app_process /system/bin com.wereader.test.FrameworkProbe --network-setup
+    disabled
+    oneshot
+    user system
+    group system inet net_admin
+    setenv CLASSPATH /system/framework/kindle_framework_probe.jar
+    setenv LD_PRELOAD /system/lib/libcutils.so
+
+service network-probe /system/bin/app_process /system/bin com.wereader.test.FrameworkProbe --network
+    disabled
+    oneshot
+    oom_score_adjust 0
+    setenv CLASSPATH /system/framework/kindle_framework_probe.jar
+
+# Optional bounded launch experiment. Only init can start this system-UID
+# service; the host stages its probe jar in private Android storage first.
+service reader-launch /system/bin/app_process -Xmx32m /system/bin com.wereader.test.FrameworkProbe --launch-reader ${sys.kindle.launcher_reclaim}
+    disabled
+    oneshot
+    user system
+    group system
+    oom_score_adjust 0
+    setenv CLASSPATH /data/local/tmp/kindle_launch_probe.jar
+
+service kairos-launch /system/bin/app_process -Xmx32m /system/bin com.wereader.test.FrameworkProbe --launch-home early
+    disabled
+    oneshot
+    user system
+    group system
+    oom_score_adjust 0
+    setenv CLASSPATH /system/framework/kindle_framework_probe.jar

@@ -1,0 +1,11 @@
+run	framework	mode	budget_mib	reference_version	host_available_kib	result	comparison_valid	displayed_s	odex_vmas	random_vmas	framework_rc	controller_rc	peak_bytes	total_limit_hits	oom_kills
+YXtPev	p6FeuX	0	384	legacy_v0	461268	comment_reference_mismatch	0	15.071	4	0	0	1	402653184	170	0
+5Iky0k	Z1QH2w	0	384	legacy_v0	NA	admission_rejected	0	NA	NA	NA	1	1	NA	NA	NA
+1tBmtJ	YGlBmY	0	320	legacy_v0	449816	interrupted_for_owner_requested_koreader_exit	0	NA	NA	NA	1	1	NA	NA	NA
+pFcrQ3	087mXR	0	384	legacy_v0	471656	avatar_reference_refresh_debug	0	15.928	4	0	0	1	NA	NA	NA
+EbWwOf	LHCAp3	0	384	avatar_refresh_v1	491916	complete_pair	1	14.724	4	0	0	0	402657280	7089	0
+LdAsUi	GIxAEg	1	384	avatar_refresh_v1	507056	main_pid_marker_missing_before_input	0	9.601	4	4	0	1	402657280	4435	0
+TZ2B6Z	eIkdq1	1	384	avatar_refresh_v1	492280	complete_pair	1	12.269	4	4	0	0	402653184	5631	0
+deg9AB	mleMMc	0	384	avatar_refresh_v1	505708	complete_pair	1	12.948	4	0	0	0	402653184	8334	0
+Yibtrq	t1v0l8	1	384	avatar_refresh_v1	507364	complete_pair	1	10.301	4	4	0	0	402657280	4267	0
+9IvCWB	A5eDLL	1	384	avatar_refresh_v1	507352	default_startup_verified	0	10.519	4	4	0	0	402653184	4084	0

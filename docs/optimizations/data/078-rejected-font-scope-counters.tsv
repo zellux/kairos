@@ -1,0 +1,9 @@
+run	boot_random	fonts_random	intended_cohort_valid	turn	point	uptime_s	main_majfault	main_utime	main_stime	app_read_bytes	limit_hits
+run-0	0	0	0	first-forward	before	84080.68	24559	501	238	199548928	17828
+run-0	0	0	0	first-forward	after	84089.03	26559	550	260	218304512	18762
+run-0	0	0	0	first-back	before	84095.68	26779	550	263	219262976	20574
+run-0	0	0	0	first-back	after	84103.50	28383	569	289	232210432	22302
+run-1	1	1	0	first-forward	before	84173.12	21363	483	220	169467904	14565
+run-1	1	1	0	first-forward	after	84181.45	24229	533	249	196739072	15365
+run-1	1	1	0	first-back	before	84187.23	24454	535	250	197722112	15558
+run-1	1	1	0	first-back	after	84195.09	25793	554	270	206471168	16217

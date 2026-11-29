@@ -1,0 +1,9 @@
+run	artifact	protocol	source	scenario	valid_rows	sample_window_s	app_read_bytes_delta	proc_majfault_delta	main_majfault_delta	main_cpu_ticks_delta	eth0_rx_bytes_delta	eth0_tx_bytes_delta	cgroup_failcnt_delta	main_D_samples
+ACnuID	accepted_4409	retained_captures_v1	OPT-029	cold	27	27.40	216154112	11176	9704	151	1003	576	1743	9
+ACnuID	accepted_4409	retained_captures_v1	OPT-029	warm	27	27.08	66162688	6545	5686	57	593	357	1330	2
+qHbUDM	interaction_7218	retained_captures_v1	new_trial	cold	27	27.35	147447808	9205	8324	123	738	538	862	4
+qHbUDM	interaction_7218	retained_captures_v1	new_trial	warm	27	27.22	55508992	6339	5708	53	593	357	639	2
+avZ7BQ	accepted_4409	retained_captures_v1	new_trial	cold	27	27.33	192872448	10591	9170	139	1003	576	0	8
+avZ7BQ	accepted_4409	retained_captures_v1	new_trial	warm	27	27.17	76132352	6820	5889	59	593	357	0	4
+1pQqYk	interaction_7218	eager_capture_cleanup_v2	new_trial	cold	27	28.03	226914304	11480	10191	154	1003	646	1752	8
+1pQqYk	interaction_7218	eager_capture_cleanup_v2	new_trial	warm	27	27.09	40148992	5697	5266	50	593	357	622	2

@@ -1,0 +1,5 @@
+trial	mode	memory_mb	host_available_kib	request_uptime	controls_ready_uptime	app_launch_observed_uptime	app_ready_uptime	reading_uptime	restoring_uptime	stopped_uptime	physical_frames	oom_kills	memory_peak_bytes	memory_limit_hits	result	first_driver_frame_uptime
+boot-vctVlv	headless	384	461060	320939.41	320966.09	320971.46	320990.57	320990.92	321010.70	321012.55	0	0	402653184	6775	pass	NA
+cancel-SbKSbk	headless	NA	NA	321033.70	NA	NA	NA	NA	321035.03	321036.42	NA	NA	NA	NA	pass	NA
+owner-death-LHFcul	headless	384	487744	321049.61	321077.42	321082.73	321106.89	321107.22	321109.19	321111.41	0	0	402657280	11023	pass	NA
+pull-down-oFdKWn	physical	384	468776	332947.61	332973.69	332978.00	333001.83	333002.04	333066.58	333072.89	NA	0	402653184	5156	pass	332980.48

@@ -1,0 +1,2 @@
+run	scenario	file_line	observed_fields	expected_fields	status
+2vvL1d	warm	25	18	19	truncated_row_excluded

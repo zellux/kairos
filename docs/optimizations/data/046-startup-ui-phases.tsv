@@ -1,0 +1,14 @@
+uptime_s	phase
+384267.89	requested
+384267.92	preparing
+384268.12	container.start
+384269.26	container.ready
+384283.76	java.services.ready
+384287.60	boot.completed
+384293.59	storage.ready
+384297.54	controls.ready
+384301.44	app.launch
+384304.59	app.ready
+384305.52	reading
+384344.91	restoring
+384346.66	stopped

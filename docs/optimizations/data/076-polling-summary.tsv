@@ -1,0 +1,8 @@
+run	poll	measured	profile	requested_to_app_ready_s	postboot_s	peak_bytes_at_check	limit_hits_at_check	oom_kills_at_check	result
+run-0	legacy	0	kairos	25.6	9.76	402653184	2957	0	RUN_PASS
+run-1	fast	0	kairos	25.5	9.65	402653184	3071	0	RUN_PASS
+run-2	legacy	1	kairos	27.36	10.85	402653184	2714	0	RUN_PASS
+run-3	fast	1	kairos	25.54	9.98	402653184	3329	0	RUN_PASS
+run-4	legacy	1	kairos	25.93	9.0	402653184	3523	0	RUN_PASS
+run-5	fast	1	kairos	24.28	8.88	402657280	1858	0	RUN_PASS
+run-6	fast	0	weread	49.62	33.54	402657280	20645	0	RUN_PASS

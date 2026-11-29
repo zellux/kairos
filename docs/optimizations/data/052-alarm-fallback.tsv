@@ -1,0 +1,17 @@
+trial	metric	value	unit	result
+manager-test.thnSVF	boot_completed	absent		failed_system_server_null_operation
+manager-test.thnSVF	memory_peak	216211456	bytes	observed
+manager-test.thnSVF	memory_failcnt	0	events	observed
+manager-test.thnSVF	oom_kill	0	events	observed
+manager-test.mWYGQG	boot_completed	present		passed
+manager-test.mWYGQG	direct_pending_future_cancel	passed	API_contract	passed
+manager-test.mWYGQG	first_listener_deadline	6000	ms	requested
+manager-test.mWYGQG	first_listener_delivery	6008	ms	observed
+manager-test.mWYGQG	elapsed_uptime_offset	0	ms	long_suspend_not_tested
+manager-test.mWYGQG	broadcast_reference_count	0	count	passed
+manager-test.mWYGQG	memory_peak	402653184	bytes	unchanged_cap
+manager-test.mWYGQG	memory_failcnt	78	events	observed
+manager-test.mWYGQG	oom_kill	0	events	passed
+manager-test.mWYGQG	request_to_reading	53.70	s	functional_trial_only
+manager-test.mWYGQG	stop_to_stopped	2.20	s	passed
+manager-test.mWYGQG	preventScreenSaver	0	original_value	passed

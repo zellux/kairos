@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No components: this package only removes others at build time. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.wereader.kindle.overrides">
+    <application android:hasCode="false" android:label="Kindle overrides" />
+</manifest>

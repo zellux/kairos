@@ -1,0 +1,7 @@
+session	variant	memory_mb	preapp_s	content_displayed_total_s	test_total_s	major_fault_delta	first_cache_rss_mib	memory_peak_bytes	memory_limit_hits	oom_kills	odex_bytes	device_pixel_comparison
+VrkbGd	speed	384	50.77	43.432	129.95	33682	368.13	402653184	2672	0	170148264	not_captured
+2QILDQ	speed-profile	384	49.29	20.061	104.47	11045	356.3	402653184	2816	0	82641320	full_frame_identical_to_KoOJdK
+3EewBn	speed-profile	384	54.10	18.968	108.07	12790	352.03	402657280	4044	0	82641320	full_frame_identical_to_KoOJdK
+BEv35P	speed-profile-auto-budget	384	51.39	18.557	103.35	11950	369.47	402653184	3853	0	82641320	full_frame_identical_to_KoOJdK
+s2n1m5	class-coverage	384	48.44	17.014	98.98	10208	369.91	402653184	10792	0	85057960	full_frame_identical_to_KoOJdK
+3m9ccA	class-coverage	416	52.48	19.341	106.07	12039	371.85	427638784	0	0	85057960	full_frame_identical_to_KoOJdK

@@ -1,0 +1,31 @@
+<!-- Unreleased development train; use commits/checksums to identify builds. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.kairos.launcher"
+    android:versionCode="6"
+    android:versionName="0.1">
+    <uses-sdk android:minSdkVersion="25" android:targetSdkVersion="25" />
+    <uses-permission android:name="android.permission.GET_PACKAGE_SIZE" />
+    <application android:label="Kairos"
+        android:icon="@drawable/kairos_logo"
+        android:allowBackup="false"
+        android:hardwareAccelerated="false"
+        android:theme="@style/KairosTheme">
+        <provider android:name=".ApkProvider" android:authorities="org.kairos.launcher.apks"
+            android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name=".ManagerActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".LauncherActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

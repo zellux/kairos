@@ -1,0 +1,5 @@
+run	scenario	complete	valid_rows	sample_window_s	app_read_bytes_delta	proc_majfault_delta	main_majfault_delta	main_cpu_ticks_delta	eth0_rx_bytes_delta	eth0_tx_bytes_delta	cgroup_failcnt_delta	main_D_samples
+2vvL1d	cold	true	27	27.55	199286784	11455	9177	141	284183	14810	0	6
+2vvL1d	warm	false	23	22.83	44982272	5997	5147	48	5626	1663	0	2
+ACnuID	cold	true	27	27.40	216154112	11176	9704	151	1003	576	1743	9
+ACnuID	warm	true	27	27.08	66162688	6545	5686	57	593	357	1330	2

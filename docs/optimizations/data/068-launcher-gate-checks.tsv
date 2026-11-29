@@ -1,0 +1,5 @@
+fixture	old_status	old_definitions	new_status	new_definitions_or_error
+storage-timeout	accepted	57	accepted	57
+pattern	accepted	57	accepted	57
+ascii	accepted	58	accepted	58
+stripped-holder	accepted	57	rejected	Kairos app types missing from packaged DEX: Lorg/kairos/launcher/AppDetails$VersionPattern;

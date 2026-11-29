@@ -1,0 +1,13 @@
+run	category	rss_kib	pss_kib	swap_kib	swap_pss_kib
+ijS1vW	other_managed_memory	26968	23841	0	0
+ijS1vW	system_fonts	0	0	0	0
+ijS1vW	shared_memory	33720	16856	0	0
+ijS1vW	other_file	228	41	0	0
+ijS1vW	app_odex	9904	9770	0	0
+ijS1vW	app_apk	80	80	0	0
+ijS1vW	native_stack	64	64	0	0
+ijS1vW	zygote_heap	1412	517	0	0
+ijS1vW	other_native_so	6388	2976	0	0
+ijS1vW	anonymous	32940	31507	0	0
+ijS1vW	managed_heap	17576	17576	0	0
+ijS1vW	boot_oat	2188	1293	0	0

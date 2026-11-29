@@ -1,0 +1,8 @@
+run	home_mode	measured	profile	requested_to_app_ready_s	postboot_s	peak_bytes_at_check	limit_hits_at_check	oom_kills_at_check	home_evidence	result
+run-0	explicit	0	kairos	26.29	10.1	389074944	0	0	home_reused=0	RUN_PASS
+run-1	reuse	0	kairos	22.19	6.65	383639552	0	0	home_reused=1	RUN_PASS
+run-2	explicit	1	kairos	26.2	9.76	402653184	2411	0	home_reused=0	RUN_PASS
+run-3	reuse	1	kairos	20.85	4.94	381779968	0	0	home_reused=1	RUN_PASS
+run-4	explicit	1	kairos	27.19	9.52	402653184	3779	0	home_reused=0	RUN_PASS
+run-5	reuse	1	kairos	21.9	6.06	376950784	0	0	home_reused=1	RUN_PASS
+run-6	reuse	0	weread	41.66	25.75	402657280	14839	0	home_reused=0	RUN_PASS

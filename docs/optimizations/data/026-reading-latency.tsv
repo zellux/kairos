@@ -1,0 +1,9 @@
+sample	memory_mb	aot	refresh	swaprect	pixel_cycle_matched	owner_page_confirmation	submit_ms	last_submit_ms	post_return_ms	app_ms	compose_ms	diff_ms	wait_ioctl_ms	frames	session	protocol
+damage-416-14840-1-forward	416	speed-profile	damage	0	true	not_observed	2679	3310	2679	2500	73	17	0	2	bFxOwl	continuous_pairs
+damage-416-14840-1-back	416	speed-profile	damage	0	true	not_observed	917	917	917	843	32	23	0	1	bFxOwl	continuous_pairs
+damage-416-14840-2-forward	416	speed-profile	damage	0	true	not_observed	1401	1401	1401	1329	50	21	0	1	bFxOwl	continuous_pairs
+damage-416-14840-2-back	416	speed-profile	damage	0	true	not_observed	2852	2852	2852	2700	46	17	0	1	bFxOwl	continuous_pairs
+damage-416-740-1-forward	416	speed-profile	damage	0	true	owner_watched_and_reported_clear	2553	3720	2553	2448	34	18	0	2	b9P2q1	owner_ready_then_paced_pairs_8s
+damage-416-740-1-back	416	speed-profile	damage	0	true	owner_watched_and_reported_clear	974	974	974	900	38	18	0	1	b9P2q1	owner_ready_then_paced_pairs_8s
+damage-416-2246-1-forward	416	speed-profile	damage	0	true	owner_watched_and_reported_clear	1175	1175	1175	1109	32	17	0	1	b9P2q1	owner_ready_then_paced_pairs_8s
+damage-416-2246-1-back	416	speed-profile	damage	0	true	owner_watched_and_reported_clear	596	596	596	530	32	16	0	1	b9P2q1	owner_ready_then_paced_pairs_8s

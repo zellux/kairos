@@ -1,0 +1,12 @@
+diff --git a/core/jni/android_view_DisplayListCanvas.cpp b/core/jni/android_view_DisplayListCanvas.cpp
+--- a/core/jni/android_view_DisplayListCanvas.cpp
++++ b/core/jni/android_view_DisplayListCanvas.cpp
+@@ -203,6 +203,8 @@
+ // ----------------------------------------------------------------------------
+ 
+ static jboolean android_view_DisplayListCanvas_isAvailable(JNIEnv* env, jobject clazz) {
++    // libagl composes SurfaceFlinger but cannot satisfy HWUI GLES 2.0.
++    if (property_get_bool("ro.kindle.software_ui", false)) return JNI_FALSE;
+     char prop[PROPERTY_VALUE_MAX];
+     if (property_get("ro.kernel.qemu", prop, NULL) == 0) {
+         // not in the emulator

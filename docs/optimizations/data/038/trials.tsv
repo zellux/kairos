@@ -1,0 +1,6 @@
+session	profile	mode	result	memory_mib	host_available_kib	peak_bytes	limit_hits	oom_kills	requested	app_ready	restoring	stopped
+duKj12	kairos	headless	failed-empty-dex	384	482008	400121856	0	0	345352.49	NA	345482.36	345484.14
+4z97mk	kairos	headless	partial-early-repeat-image-stale	384	463344	402653184	4571	0	345777.81	345811.21	345953.31	345955.16
+zefDUy	kairos	headless	settled-navigation-verified	384	479856	402653184	3970	0	346107.66	346141.79	346241.82	346243.78
+xFi1bE	kairos	headless	cancel-passed	384	479620	0	0	0	346365.22	NA	346366.58	346367.98
+LU1zD9	kairos	headless	owner-death-passed	384	475652	402653184	714	0	346373.50	346408.29	346410.29	346411.96

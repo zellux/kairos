@@ -1,0 +1,3 @@
+session	profile	mode	result	memory_mib	host_available_kib	peak_bytes	limit_hits	oom_kills	requested	app_ready	restoring	stopped
+DV5jss	kairos	headless	failed-low-budget	320	458476	335663104	247801	1	347076.50	347116.68	347357.77	347359.56
+QLgbeh	kairos	headless	feedback-navigation-passed	384	465128	402653184	2692	0	347854.69	347886.88	348179.58	348181.51

@@ -1,0 +1,5 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+    <item android:drawable="@drawable/kairos_logo"
+        android:width="112dp" android:height="112dp" android:gravity="center" />
+</layer-list>

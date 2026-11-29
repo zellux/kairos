@@ -1,0 +1,155 @@
+--- a/simpleperf/cmd_record.cpp
++++ b/simpleperf/cmd_record.cpp
+@@ -97,6 +97,9 @@
+             "                   k: only when the branch target is in the kernel\n"
+             "                 This option requires at least one branch type among any,\n"
+             "                 any_call, any_ret, ind_call.\n"
++            "    --sample-address\n"
++            "                 Record data/fault addresses and non-executable mappings.\n"
++            "                 Adds metadata, not memory contents.\n"
+             "    -m mmap_pages\n"
+             "                 Set the size of the buffer used to receiving sample data from\n"
+             "                 the kernel. It should be a power of 2. The default value is 16.\n"
+@@ -125,6 +128,7 @@
+         unwind_dwarf_callchain_(true),
+         post_unwind_(false),
+         child_inherit_(true),
++        sample_addresses_(false),
+         perf_mmap_pages_(16),
+         record_filename_("perf.data"),
+         sample_record_count_(0) {
+@@ -167,6 +171,7 @@
+   bool unwind_dwarf_callchain_;
+   bool post_unwind_;
+   bool child_inherit_;
++  bool sample_addresses_;
+   std::vector<pid_t> monitored_threads_;
+   std::vector<int> cpus_;
+   std::vector<EventTypeAndModifier> measured_event_types_;
+@@ -309,6 +314,8 @@
+         return false;
+       }
+       use_sample_freq_ = false;
++    } else if (args[i] == "--sample-address") {
++      sample_addresses_ = true;
+     } else if (args[i] == "--call-graph") {
+       if (!NextArgumentOrError(args, &i)) {
+         return false;
+@@ -479,6 +486,9 @@
+   if (!event_selection_set_.SetBranchSampling(branch_sampling_)) {
+     return false;
+   }
++  if (sample_addresses_) {
++    event_selection_set_.EnableSampleAddressSampling();
++  }
+   if (fp_callchain_sampling_) {
+     event_selection_set_.EnableFpCallChainSampling();
+   } else if (dwarf_callchain_sampling_) {
+@@ -590,7 +600,7 @@
+       continue;
+     }
+     for (auto& thread_mmap : thread_mmaps) {
+-      if (thread_mmap.executable == 0) {
++      if (!sample_addresses_ && thread_mmap.executable == 0) {
+         continue;  // No need to dump non-executable mmap info.
+       }
+       MmapRecord record =
+--- a/simpleperf/cmd_report.cpp
++++ b/simpleperf/cmd_report.cpp
+@@ -244,6 +244,9 @@
+             "    -b            Use the branch-to addresses in sampled take branches instead of\n"
+             "                  the instruction addresses. Only valid for perf.data recorded with\n"
+             "                  -b/-j option.\n"
++            "    --sample-address\n"
++            "                  Group data/fault addresses instead of instruction addresses.\n"
++            "                  Requires record --sample-address; no branch/callchain views.\n"
+             "    --children    Print the overhead accumulated by appearing in the callchain.\n"
+             "    --comms comm1,comm2,...\n"
+             "                  Report only for selected comms.\n"
+@@ -272,6 +275,7 @@
+         record_filename_("perf.data"),
+         record_file_arch_(GetBuildArch()),
+         use_branch_address_(false),
++        use_sample_address_(false),
+         accumulate_callchain_(false),
+         print_callgraph_(false),
+         callgraph_show_callee_(true),
+@@ -311,6 +315,7 @@
+   ThreadTree thread_tree_;
+   std::unique_ptr<SampleTree> sample_tree_;
+   bool use_branch_address_;
++  bool use_sample_address_;
+   std::string record_cmdline_;
+   bool accumulate_callchain_;
+   bool print_callgraph_;
+@@ -363,6 +368,8 @@
+   for (size_t i = 0; i < args.size(); ++i) {
+     if (args[i] == "-b") {
+       use_branch_address_ = true;
++    } else if (args[i] == "--sample-address") {
++      use_sample_address_ = true;
+     } else if (args[i] == "--children") {
+       accumulate_callchain_ = true;
+     } else if (args[i] == "--comms" || args[i] == "--dsos") {
+@@ -519,6 +526,14 @@
+     return false;
+   }
+   event_attr_ = attrs[0].attr;
++  if (use_sample_address_ && !(event_attr_.sample_type & PERF_SAMPLE_ADDR)) {
++    LOG(ERROR) << record_filename_ << " has no sampled addresses; record with --sample-address.";
++    return false;
++  }
++  if (use_sample_address_ && (use_branch_address_ || accumulate_callchain_)) {
++    LOG(ERROR) << "--sample-address cannot be combined with branch or callchain reporting.";
++    return false;
++  }
+   if (use_branch_address_ && (event_attr_.sample_type & PERF_SAMPLE_BRANCH_STACK) == 0) {
+     LOG(ERROR) << record_filename_ << " is not recorded with branch stack sampling option.";
+     return false;
+@@ -551,7 +566,8 @@
+     }
+   } else {
+     bool in_kernel = (r.header.misc & PERF_RECORD_MISC_CPUMODE_MASK) == PERF_RECORD_MISC_KERNEL;
+-    SampleEntry* sample = sample_tree_->AddSample(r.tid_data.pid, r.tid_data.tid, r.ip_data.ip,
++    const uint64_t address = use_sample_address_ ? r.addr_data.addr : r.ip_data.ip;
++    SampleEntry* sample = sample_tree_->AddSample(r.tid_data.pid, r.tid_data.tid, address,
+                                                   r.time_data.time, r.period_data.period, in_kernel);
+     if (sample == nullptr) {
+       return;
+@@ -700,6 +716,9 @@
+   fprintf(report_fp_, "Samples: %" PRIu64 " of event '%s'\n", sample_tree_->TotalSamples(),
+           event_type_name.c_str());
+   fprintf(report_fp_, "Event count: %" PRIu64 "\n\n", sample_tree_->TotalPeriod());
++  if (use_sample_address_) {
++    fprintf(report_fp_, "Address mode: sampled data/fault address, not instruction IP\n\n");
++  }
+ }
+ 
+ void ReportCommand::CollectReportWidth() {
+--- a/simpleperf/event_selection_set.cpp
++++ b/simpleperf/event_selection_set.cpp
+@@ -151,6 +151,14 @@
+   return true;
+ }
+ 
++void EventSelectionSet::EnableSampleAddressSampling() {
++  for (auto& selection : selections_) {
++    selection.event_attr.sample_type |= PERF_SAMPLE_ADDR;
++    // Fault addresses can belong to non-executable and newly mapped regions.
++    selection.event_attr.mmap_data = 1;
++  }
++}
++
+ void EventSelectionSet::EnableFpCallChainSampling() {
+   for (auto& selection : selections_) {
+     selection.event_attr.sample_type |= PERF_SAMPLE_CALLCHAIN;
+--- a/simpleperf/event_selection_set.h
++++ b/simpleperf/event_selection_set.h
+@@ -65,6 +65,7 @@
+   void SetSampleFreq(uint64_t sample_freq);
+   void SetSamplePeriod(uint64_t sample_period);
+   bool SetBranchSampling(uint64_t branch_sample_type);
++  void EnableSampleAddressSampling();
+   void EnableFpCallChainSampling();
+   bool EnableDwarfCallChainSampling(uint32_t dump_stack_size);
+   void SetInherit(bool enable);

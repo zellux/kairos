@@ -1,0 +1,4 @@
+session	variant	memory_mb	remaining_wait_s	storage_to_desktop_s	preapp_s	test_total_s	content_displayed_total_s	memory_peak_bytes	memory_limit_hits	oom_kills
+upFedh	candidate	384	2	2.94	40.22	130.89	55.363	402653184	8873	0
+VrkbGd	baseline	384	15	15.82	50.77	129.95	43.432	402653184	2672	0
+NwkU8s	repeat	384	3	3.81	39.70	132.32	59.372	402653184	1904	0

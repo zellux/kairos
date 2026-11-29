@@ -1,0 +1,4 @@
+# /data is mounted by the host launcher. No voldmanaged disk sources: never
+# discover, mount, format, or adopt Kindle physical/USB storage. The logical
+# userdata block node is deliberately not exposed to Android.
+/dev/block/userdata /data ext4 nosuid,nodev defaults

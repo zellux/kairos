@@ -1,0 +1,67 @@
+diff --git a/services/surfaceflinger/DisplayDevice.cpp b/services/surfaceflinger/DisplayDevice.cpp
+index 5c2c0ad..70c8f64 100644
+--- a/services/surfaceflinger/DisplayDevice.cpp
++++ b/services/surfaceflinger/DisplayDevice.cpp
+@@ -232,7 +232,9 @@ void DisplayDevice::flip(const Region& dirty) const
+     mFlinger->getRenderEngine().checkErrors();
+ 
+     if (kEGLAndroidSwapRectangle) {
+-        if (mFlags & SWAP_RECTANGLE) {
++        // See kindleSwapRect() in SurfaceFlinger_hwc1.cpp.
++        if ((mFlags & SWAP_RECTANGLE) ||
++                property_get_bool("debug.sf.kindle_swaprect", false)) {
+             const Region newDirty(dirty.intersect(bounds()));
+             const Rect b(newDirty.getBounds());
+             eglSetSwapRectangleANDROID(mDisplay, mSurface,
+diff --git a/services/surfaceflinger/SurfaceFlinger_hwc1.cpp b/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
+index b32f652..ff0ec57 100644
+--- a/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
++++ b/services/surfaceflinger/SurfaceFlinger_hwc1.cpp
+@@ -1913,6 +1913,14 @@ void SurfaceFlinger::invalidateHwcGeometry()
+ }
+ 
+ 
++// Kindle e-ink container: software (libagl) composition of the whole
++// 1272x1696 panel on every frame is a large part of input latency. libagl
++// implements EGL_ANDROID_swap_rectangle, so let a property opt into
++// composing only the dirty bounds, and another into per-frame timing logs.
++static bool kindleSwapRect() {
++    return property_get_bool("debug.sf.kindle_swaprect", false);
++}
++
+ void SurfaceFlinger::doDisplayComposition(const sp<const DisplayDevice>& hw,
+         const Region& inDirtyRegion)
+ {
+@@ -1931,7 +1939,7 @@ void SurfaceFlinger::doDisplayComposition(const sp<const DisplayDevice>& hw,
+     hw->swapRegion.orSelf(dirtyRegion);
+ 
+     uint32_t flags = hw->getFlags();
+-    if (flags & DisplayDevice::SWAP_RECTANGLE) {
++    if ((flags & DisplayDevice::SWAP_RECTANGLE) || kindleSwapRect()) {
+         // we can redraw only what's dirty, but since SWAP_RECTANGLE only
+         // takes a rectangle, we must make sure to update that whole
+         // rectangle in that case
+@@ -1950,6 +1958,8 @@ void SurfaceFlinger::doDisplayComposition(const sp<const DisplayDevice>& hw,
+         }
+     }
+ 
++    const bool kindleTiming = property_get_bool("debug.sf.kindle_timing", false);
++    const nsecs_t composeStart = kindleTiming ? systemTime() : 0;
+     if (CC_LIKELY(!mDaltonize && !mHasColorMatrix)) {
+         if (!doComposeSurfaces(hw, dirtyRegion)) return;
+     } else {
+@@ -1967,7 +1977,14 @@ void SurfaceFlinger::doDisplayComposition(const sp<const DisplayDevice>& hw,
+     hw->swapRegion.orSelf(dirtyRegion);
+ 
+     // swap buffers (presentation)
++    const nsecs_t swapStart = kindleTiming ? systemTime() : 0;
+     hw->swapBuffers(getHwComposer());
++    if (kindleTiming) {
++        const Rect b(dirtyRegion.getBounds());
++        ALOGI("kindle compose dirty=%d,%d %dx%d compose_ms=%.1f swap_ms=%.1f",
++              b.left, b.top, b.width(), b.height(),
++              (swapStart - composeStart) / 1e6, (systemTime() - swapStart) / 1e6);
++    }
+ }
+ 
+ bool SurfaceFlinger::doComposeSurfaces(const sp<const DisplayDevice>& hw, const Region& dirty)

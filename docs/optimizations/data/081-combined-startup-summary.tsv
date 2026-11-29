@@ -1,0 +1,6 @@
+run	mode	measured	profile	request_to_app_ready_s	postboot_s	peak_bytes_at_check	limit_hits_at_check	oom_kills	home_evidence	resolved_home	result
+run-0	old	1	kairos	30.59	13.46	402653184	2983	0	home_reused=0	com.android.launcher/com.android.launcher2.Launcher	RUN_PASS
+run-1	new	1	kairos	22.62	6.63	375185408	0	0	home_reused=1	org.kairos.launcher/.LauncherActivity	RUN_PASS
+run-2	old	1	kairos	30.7	14.33	402653184	2843	0	home_reused=0	com.android.launcher/com.android.launcher2.Launcher	RUN_PASS
+run-3	new	1	kairos	22.64	6.72	382611456	0	0	home_reused=1	org.kairos.launcher/.LauncherActivity	RUN_PASS
+run-warmup	new	0	kairos	23.28	6.63	371228672	0	0	home_reused=1	org.kairos.launcher/.LauncherActivity	RUN_PASS

@@ -1,0 +1,11 @@
+335145.79	sleep.begin
+335146.42	input.blocked
+335148.76	driver.idle
+335149.10	sleep.ready
+335150.43	wake.begin
+335151.00	native.paused
+335151.19	guest.ready
+335151.66	frame.requested
+335152.20	frame.submitted
+335152.63	input.active
+335152.66	wake.ready

@@ -1,0 +1,9 @@
+run	boot_random	fonts_random	rgb565	turn	bracket_s	main_majfault	main_utime	main_stime	app_read_bytes	limit_hits	app_write_bytes	eth0_rx_bytes	eth0_tx_bytes	first_large_compose_ms	last_large_compose_ms	large_composes
+run-0	0	0	0	first-forward	8.06	1736.0	47.0	20.0	17514496.0	261.0	49152.0	1977.0	667.0	2062.0	3056.0	2
+run-0	0	0	0	first-back	7.92	1477.0	21.0	21.0	11776000.0	890.0	20480.0	0.0	0.0	1237.0	1432.0	2
+run-1	0	1	0	first-forward	8.48	1702.0	40.0	26.0	17825792.0	537.0	45056.0	1977.0	597.0	2160.0	4378.0	3
+run-1	0	1	0	first-back	7.86	1346.0	19.0	19.0	10080256.0	502.0	20480.0	0.0	0.0	1166.0	1366.0	2
+run-2	0	0	0	first-forward	8.13	3021.0	48.0	35.0	28270592.0	376.0	53248.0	1977.0	597.0	2855.0	4253.0	2
+run-2	0	0	0	first-back	8.04	1229.0	18.0	17.0	8278016.0	435.0	24576.0	0.0	70.0	1162.0	1373.0	2
+run-3	0	1	0	first-forward	8.01	2353.0	48.0	28.0	21024768.0	383.0	49152.0	1913.0	555.0	2371.0	3421.0	2
+run-3	0	1	0	first-back	7.84	1462.0	22.0	17.0	11390976.0	263.0	20480.0	0.0	0.0	1330.0	1528.0	2

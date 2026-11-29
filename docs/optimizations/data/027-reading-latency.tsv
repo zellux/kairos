@@ -1,0 +1,5 @@
+sample	session	memory_mb	aot	refresh	swaprect	pixel_cycle_matched	owner_observation	submit_ms	last_submit_ms	app_ms	compose_ms	diff_ms	wait_ioctl_ms	frames
+damage-416-22117-1-forward	PlCyoN	416	class-coverage	damage	0	true	can_respond_slow_initially_faster_after_pages_comments_stall	2556	3144	2506	32	17	0	2
+damage-416-22117-1-back	PlCyoN	416	class-coverage	damage	0	true	can_respond_slow_initially_faster_after_pages_comments_stall	916	916	848	33	17	0	1
+damage-416-23582-1-forward	PlCyoN	416	class-coverage	damage	0	true	can_respond_slow_initially_faster_after_pages_comments_stall	455	455	386	34	17	0	1
+damage-416-23582-1-back	PlCyoN	416	class-coverage	damage	0	true	can_respond_slow_initially_faster_after_pages_comments_stall	525	525	455	35	17	0	1

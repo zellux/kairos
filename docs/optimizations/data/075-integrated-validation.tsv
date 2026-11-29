@@ -1,0 +1,2 @@
+attempt	mode	measured	requested_uptime_s	container_ready_uptime_s	java_ready_uptime_s	boot_completed_uptime_s	stopped_uptime_s	result
+initial-integrated-warmup	integrated	0	81125.71	81127.09	81138.18	81140.84	81171.38	settings-provider-security-exception-recovered

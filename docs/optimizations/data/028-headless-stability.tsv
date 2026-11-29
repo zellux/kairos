@@ -1,0 +1,13 @@
+master	phase	attempt	uptime_s	body_same_as_previous
+1DEQyl	initial	1	293219.64	false
+1DEQyl	initial	2	293224.08	true
+1DEQyl	forward	1	293232.45	false
+1DEQyl	forward	2	293236.42	true
+1DEQyl	back	1	293243.99	false
+1DEQyl	back	2	293248.08	true
+QpZjyj	initial	1	293601.03	false
+QpZjyj	initial	2	293605.18	true
+QpZjyj	forward	1	293612.16	false
+QpZjyj	forward	2	293616.17	true
+QpZjyj	back	1	293625.29	false
+QpZjyj	back	2	293629.31	true

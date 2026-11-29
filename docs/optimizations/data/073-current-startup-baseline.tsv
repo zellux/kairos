@@ -1,0 +1,14 @@
+cohort	phase	uptime_s
+legacy-installed-baseline	requested	78838.13
+legacy-installed-baseline	preparing	78838.17
+legacy-installed-baseline	container.start	78838.37
+legacy-installed-baseline	container.ready	78839.52
+legacy-installed-baseline	java.services.ready	78850.17
+legacy-installed-baseline	boot.completed	78854.40
+legacy-installed-baseline	storage.ready	78858.47
+legacy-installed-baseline	controls.ready	78861.37
+legacy-installed-baseline	app.launch	78864.93
+legacy-installed-baseline	app.ready	78867.77
+legacy-installed-baseline	reading	78868.03
+legacy-installed-baseline	restoring	78879.13
+legacy-installed-baseline	stopped	78880.85

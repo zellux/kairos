@@ -1,0 +1,15 @@
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -914,7 +914,10 @@
+             mSystemServiceManager.startService(NotificationManagerService.class);
+             notification = INotificationManager.Stub.asInterface(
+                     ServiceManager.getService(Context.NOTIFICATION_SERVICE));
+-            networkPolicy.bindNotificationManager(notification);
++            // config.disable_network intentionally leaves this service absent.
++            if (networkPolicy != null) {
++                networkPolicy.bindNotificationManager(notification);
++            }
+ 
+             mSystemServiceManager.startService(DeviceStorageMonitorService.class);
+ 

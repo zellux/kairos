@@ -1,0 +1,17 @@
+run	rgb565	stage	role	total_pss_kib	total_rss_kib	gralloc_backings	gralloc_requested_bytes	gralloc_unique_mapped_kib	gralloc_virtual_mapped_kib	gralloc_pss_kib	gralloc_rss_kib	gralloc_swap_pss_kib	backing_sizes_complete
+run-0	0	before	app	96717	122680	2	17258496	16856	16856	8428	16856	0	1
+run-0	0	before	sf	44416	70428	11	81907808	80008	80008	42904	67608	0	1
+run-0	0	before	controls	7578	14588	0	0	0	0	0	0	0	1
+run-0	0	before	kairos	7017	22908	0	0	0	0	0	0	0	1
+run-0	0	after	app	95490	119928	2	17258496	16856	16856	8428	16856	0	1
+run-0	0	after	sf	44528	70528	11	81907808	80008	80008	42904	67608	0	1
+run-0	0	after	controls	7199	12340	0	0	0	0	0	0	0	1
+run-0	0	after	kairos	5724	18500	0	0	0	0	0	0	0	1
+run-1	1	before	app	94831	120764	2	8629248	8432	8432	4216	8432	0	1
+run-1	1	before	sf	40287	62112	11	73278560	71584	71584	38696	59192	0	1
+run-1	1	before	controls	7907	16216	0	0	0	0	0	0	0	1
+run-1	1	before	kairos	7230	25428	0	0	0	0	0	0	0	1
+run-1	1	after	app	88969	111884	2	8629248	8432	8432	4216	8432	0	1
+run-1	1	after	sf	40330	62132	11	73278560	71584	71584	38696	59192	0	1
+run-1	1	after	controls	7250	12592	0	0	0	0	0	0	0	1
+run-1	1	after	kairos	5732	18804	0	0	0	0	0	0	0	1

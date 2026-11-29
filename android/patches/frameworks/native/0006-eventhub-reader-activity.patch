@@ -1,0 +1,31 @@
+--- a/services/inputflinger/EventHub.cpp
++++ b/services/inputflinger/EventHub.cpp
+@@ -40,6 +40,7 @@
+ #include <hardware_legacy/power.h>
+ 
+ #include <cutils/properties.h>
++#include <atomic>
+ #include <openssl/sha.h>
+ #include <utils/Log.h>
+ #include <utils/Timers.h>
+@@ -847,6 +848,20 @@
+                     int32_t deviceId = device->id == mBuiltInKeyboardId ? 0 : device->id;
+ 
+                     size_t count = size_t(readSize) / sizeof(struct input_event);
++                    // The host power daemon cannot see events while we own
++                    // EVIOCGRAB. Publish activity at most once per second,
++                    // without forwarding coordinates or injecting host input.
++                    if (count && (device->classes & INPUT_DEVICE_CLASS_TOUCH) &&
++                            access("/.android_container", F_OK) == 0) {
++                        static std::atomic<uint32_t> lastSecond(0);
++                        uint32_t second = uint32_t(now / 1000000000LL);
++                        uint32_t previous = lastSecond.load(std::memory_order_relaxed);
++                        if (second != previous && lastSecond.compare_exchange_strong(previous, second)) {
++                            char stamp[32];
++                            snprintf(stamp, sizeof(stamp), "%u", second);
++                            property_set("sys.kindle.touch_epoch", stamp);
++                        }
++                    }
+                     for (size_t i = 0; i < count; i++) {
+                         struct input_event& iev = readBuffer[i];
+                         ALOGV("%s got: time=%d.%06d, type=%d, code=%d, value=%d",

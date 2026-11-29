@@ -1,0 +1,178 @@
+From: zellux
+Subject: [PATCH] init: container mode for running on a foreign host kernel
+
+When /.android_container exists, init runs as PID 1 of a container:
+start in the second stage (no first-stage mounts, no SELinux policy load,
+no restorecon), read androidboot.* parameters from the marker file instead
+of the host /proc/cmdline, skip the device tree, leave the host mmap_rnd_bits
+and /proc/cmdline mode alone, and parse /init.container.rc.
+
+android_reboot() skips remount_ro() in a container: its sysrq emergency
+remount would make every host filesystem read-only.
+---
+diff --git a/init/init.cpp b/init/init.cpp
+index cd2d2e6..dc7b599 100644
+--- a/init/init.cpp
++++ b/init/init.cpp
+@@ -307,6 +307,11 @@ static int set_mmap_rnd_bits_action(const std::vector<std::string>& args)
+ {
+     int ret = -1;
+ 
++    // /proc/sys/vm is the host's; leave its ASLR settings alone.
++    if (is_android_container()) {
++        return 0;
++    }
++
+     /* values are arch-dependent */
+ #if defined(__aarch64__)
+     /* arm64 supports 18 - 33 bits depending on pagesize and VA_SIZE */
+@@ -469,7 +474,10 @@ static void process_kernel_dt() {
+ 
+ static void process_kernel_cmdline() {
+     // Don't expose the raw commandline to unprivileged processes.
+-    chmod("/proc/cmdline", 0440);
++    // In a container /proc/cmdline is the host's and procfs modes are global.
++    if (!is_android_container()) {
++        chmod("/proc/cmdline", 0440);
++    }
+ 
+     // The first pass does the common stuff, and finds if we are in qemu.
+     // The second pass is only necessary for qemu to export all kernel params
+@@ -606,6 +614,12 @@ int main(int argc, char** argv) {
+ 
+     bool is_first_stage = (argc == 1) || (strcmp(argv[1], "--second-stage") != 0);
+ 
++    // In a container the host has already set up /dev, /proc and /sys, and there is
++    // no SELinux policy to load, so start directly in the second stage.
++    if (is_android_container()) {
++        is_first_stage = false;
++    }
++
+     // Get the basic filesystem setup we need put together in the initramdisk
+     // on / and then we'll let the rc file figure out the rest.
+     if (is_first_stage) {
+@@ -636,7 +650,9 @@ int main(int argc, char** argv) {
+ 
+         // If arguments are passed both on the command line and in DT,
+         // properties set in DT always have priority over the command-line ones.
+-        process_kernel_dt();
++        if (!is_android_container()) {
++            process_kernel_dt();
++        }
+         process_kernel_cmdline();
+ 
+         // Propagate the kernel variables to internal variables
+@@ -645,7 +661,9 @@ int main(int argc, char** argv) {
+     }
+ 
+     // Set up SELinux, including loading the SELinux policy if we're in the kernel domain.
+-    selinux_initialize(is_first_stage);
++    if (!is_android_container()) {
++        selinux_initialize(is_first_stage);
++    }
+ 
+     // If we're in the kernel domain, re-exec init to transition to the init domain now
+     // that the SELinux policy has been loaded.
+@@ -665,12 +683,14 @@ int main(int argc, char** argv) {
+     // These directories were necessarily created before initial policy load
+     // and therefore need their security context restored to the proper value.
+     // This must happen before /dev is populated by ueventd.
+-    NOTICE("Running restorecon...\n");
+-    restorecon("/dev");
+-    restorecon("/dev/socket");
+-    restorecon("/dev/__properties__");
+-    restorecon("/property_contexts");
+-    restorecon_recursive("/sys");
++    if (!is_android_container()) {
++        NOTICE("Running restorecon...\n");
++        restorecon("/dev");
++        restorecon("/dev/socket");
++        restorecon("/dev/__properties__");
++        restorecon("/property_contexts");
++        restorecon_recursive("/sys");
++    }
+ 
+     epoll_fd = epoll_create1(EPOLL_CLOEXEC);
+     if (epoll_fd == -1) {
+@@ -691,7 +711,7 @@ int main(int argc, char** argv) {
+     parser.AddSectionParser("service",std::make_unique<ServiceParser>());
+     parser.AddSectionParser("on", std::make_unique<ActionParser>());
+     parser.AddSectionParser("import", std::make_unique<ImportParser>());
+-    parser.ParseConfig("/init.rc");
++    parser.ParseConfig(is_android_container() ? "/init.container.rc" : "/init.rc");
+ 
+     ActionManager& am = ActionManager::GetInstance();
+ 
+diff --git a/init/util.cpp b/init/util.cpp
+index 89d3276..a6127c0 100644
+--- a/init/util.cpp
++++ b/init/util.cpp
+@@ -23,6 +23,7 @@
+ #include <errno.h>
+ #include <time.h>
+ #include <ftw.h>
++#include <unistd.h>
+ 
+ #include <selinux/label.h>
+ #include <selinux/android.h>
+@@ -425,10 +426,20 @@ void open_devnull_stdio(void)
+     }
+ }
+ 
++bool is_android_container() {
++    static int in_container = -1;
++    if (in_container < 0) {
++        in_container = access(ANDROID_CONTAINER_MARKER, F_OK) == 0;
++    }
++    return in_container;
++}
++
+ void import_kernel_cmdline(bool in_qemu,
+                            std::function<void(const std::string&, const std::string&, bool)> fn) {
+     std::string cmdline;
+-    android::base::ReadFileToString("/proc/cmdline", &cmdline);
++    // The host's /proc/cmdline describes the host (e.g. its androidboot.hardware).
++    android::base::ReadFileToString(
++            is_android_container() ? ANDROID_CONTAINER_MARKER : "/proc/cmdline", &cmdline);
+ 
+     for (const auto& entry : android::base::Split(android::base::Trim(cmdline), " ")) {
+         std::vector<std::string> pieces = android::base::Split(entry, "=");
+diff --git a/init/util.h b/init/util.h
+index af4b098..cb06ee7 100644
+--- a/init/util.h
++++ b/init/util.h
+@@ -58,6 +58,12 @@ void make_link_init(const char *oldpath, const char *newpath);
+ void remove_link(const char *oldpath, const char *newpath);
+ int wait_for_file(const char *filename, int timeout);
+ void open_devnull_stdio(void);
++// Present when init runs as PID 1 of a container on a foreign (non-Android)
++// kernel and host. It also replaces /proc/cmdline: it holds the
++// androidboot.* parameters for this Android instance.
++#define ANDROID_CONTAINER_MARKER "/.android_container"
++bool is_android_container();
++
+ void import_kernel_cmdline(bool in_qemu,
+                            std::function<void(const std::string&, const std::string&, bool)>);
+ int make_dir(const char *path, mode_t mode);
+diff --git a/libcutils/android_reboot.c b/libcutils/android_reboot.c
+index af7e189..0653493 100644
+--- a/libcutils/android_reboot.c
++++ b/libcutils/android_reboot.c
+@@ -214,7 +214,16 @@ int android_reboot_with_callback(
+     void (*cb_on_remount)(const struct mntent*))
+ {
+     int ret;
+-    remount_ro(cb_on_remount);
++    /*
++     * In a container (see init's ANDROID_CONTAINER_MARKER) remount_ro() would use
++     * sysrq to remount every filesystem of the host read-only. reboot() inside
++     * a PID namespace only terminates the namespace, so just sync.
++     */
++    if (access("/.android_container", F_OK) == 0) {
++        sync();
++    } else {
++        remount_ro(cb_on_remount);
++    }
+     switch (cmd) {
+         case ANDROID_RB_RESTART:
+             ret = reboot(RB_AUTOBOOT);

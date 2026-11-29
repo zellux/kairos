@@ -1,0 +1,159 @@
+--- a/runtime/oat_file.cc
++++ b/runtime/oat_file.cc
+@@ -43,6 +43,7 @@
+ #include "oat.h"
+ #include "mem_map.h"
+ #include "kindle_oat_readahead.h"
++#include "kindle_reading_readahead.h"
+ #include "mirror/class.h"
+ #include "mirror/object-inl.h"
+ #include "oat_file-inl.h"
+@@ -749,6 +750,18 @@
+   }
+ #ifdef __ANDROID__
+   if (KindleWeReadOatPath(elf_filename.c_str())) {
++    char boot_random[PROPERTY_VALUE_MAX], fonts_random[PROPERTY_VALUE_MAX];
++    property_get("dalvik.vm.kindle.boot_random", boot_random, "0");
++    property_get("dalvik.vm.kindle.fonts_random", fonts_random, "0");
++    const KindleReadingAdvice reading = KindleAdviseReadingProcess(
++        elf_filename.c_str(), boot_random, fonts_random);
++    if (reading.scoped_process) {
++      LOG(INFO) << "KINDLE_READING_RANDOM_READ boot_segments=" << reading.boot_segments
++                << " boot_bytes=" << reading.boot_bytes
++                << " font_segments=" << reading.font_segments
++                << " font_bytes=" << reading.font_bytes
++                << " failures=" << reading.failures;
++    }
+     char enabled[PROPERTY_VALUE_MAX];
+     property_get("dalvik.vm.kindle.oat_random", enabled, "0");
+     if (strcmp(enabled, "1") == 0) {
+--- /dev/null
++++ b/runtime/kindle_reading_readahead.h
+@@ -0,0 +1,127 @@
++/*
++ * Copyright (C) 2026 The Android Open Source Project
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++#ifndef ART_RUNTIME_KINDLE_READING_READAHEAD_H_
++#define ART_RUNTIME_KINDLE_READING_READAHEAD_H_
++#include <stdio.h>
++#include "kindle_oat_readahead.h"
++
++namespace art {
++struct KindleReadingAdvice {
++  size_t boot_segments = 0;
++  size_t font_segments = 0;
++  size_t failures = 0;
++  uint64_t boot_bytes = 0;
++  uint64_t font_bytes = 0;
++  bool scoped_process = false;
++};
++
++inline bool KindleWeReadCommandLine(const char* data, size_t size) {
++  static const char name[] = "com.tencent.weread.eink";
++  return data != nullptr && size >= sizeof(name) &&
++      memcmp(data, name, sizeof(name)) == 0;
++}
++
++inline bool KindleReadingBasename(const char* base) {
++  if (base == nullptr || base[0] == '\0' || base[0] == '.' || strstr(base, "..") != nullptr) return false;
++  for (size_t i = 0; base[i] != '\0'; ++i) {
++    const char c = base[i];
++    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
++          (c >= '0' && c <= '9') || c == '.' || c == '-' || c == '_')) return false;
++  }
++  return true;
++}
++
++inline int KindleReadingFileKind(const char* path) {
++  if (path == nullptr) return 0;
++  static const char boot_prefix[] = "/system/framework/arm/";
++  if (strncmp(path, boot_prefix, sizeof(boot_prefix) - 1) == 0) {
++    const char* base = path + sizeof(boot_prefix) - 1;
++    if (strcmp(base, "boot.oat") == 0) return 1;
++    const size_t length = strlen(base);
++    if (length > 9 && strncmp(base, "boot-", 5) == 0 &&
++        strcmp(base + length - 4, ".oat") == 0 && KindleReadingBasename(base)) return 1;
++    return 0;
++  }
++  static const char prefix[] = "/system/fonts/";
++  if (strncmp(path, prefix, sizeof(prefix) - 1) != 0) return 0;
++  const char* base = path + sizeof(prefix) - 1;
++  const size_t length = strlen(base);
++  if (length <= 4 || !KindleReadingBasename(base)) return 0;
++  const char* extension = base + length - 4;
++  return strcmp(extension, ".ttf") == 0 || strcmp(extension, ".ttc") == 0 ||
++      strcmp(extension, ".otf") == 0 ? 2 : 0;
++}
++
++// This stream is /proc/self/maps in production. Tests supply complete records
++// for their own VMAs. Boot maps stay private; font files may be read-only
++// shared mappings. Access advice is VMA-local in both cases.
++inline void KindleAdviseReadingMaps(FILE* maps, bool boot, bool fonts,
++                                     KindleReadingAdvice* result) {
++  if (maps == nullptr || result == nullptr || (!boot && !fonts)) return;
++  const long page = sysconf(_SC_PAGESIZE);
++  if (page <= 0) { ++result->failures; return; }
++  char line[1024];
++  while (fgets(line, sizeof(line), maps) != nullptr) {
++    size_t length = strlen(line);
++    if (length == 0 || line[length - 1] != '\n') {
++      if (!feof(maps)) { int c; while ((c = fgetc(maps)) != '\n' && c != EOF) {} }
++      continue;
++    }
++    line[length - 1] = '\0';
++    unsigned long long first, last, offset, inode;
++    unsigned int major, minor;
++    char permissions[5] = {};
++    int path_at = 0;
++    if (sscanf(line, "%llx-%llx %4s %llx %x:%x %llu %n", &first, &last,
++               permissions, &offset, &major, &minor, &inode, &path_at) != 7 ||
++        path_at <= 0 || inode == 0 || first == 0 || last <= first ||
++        last > UINTPTR_MAX || first % page != 0 || last % page != 0 ||
++        strlen(permissions) != 4 || permissions[0] != 'r') continue;
++    const int kind = KindleReadingFileKind(line + path_at);
++    if (!((kind == 1 && boot) || (kind == 2 && fonts))) continue;
++    if (kind == 1 && permissions[3] != 'p') continue;
++    if (kind == 2 && (permissions[1] != '-' || permissions[2] != '-' ||
++        (permissions[3] != 'p' && permissions[3] != 's'))) continue;
++    const size_t bytes = static_cast<size_t>(last - first);
++    if (madvise(reinterpret_cast<void*>(static_cast<uintptr_t>(first)), bytes, MADV_RANDOM) != 0) {
++      ++result->failures;
++    } else if (kind == 1) {
++      ++result->boot_segments; result->boot_bytes += bytes;
++    } else {
++      ++result->font_segments; result->font_bytes += bytes;
++    }
++  }
++  if (ferror(maps)) ++result->failures;
++}
++
++inline KindleReadingAdvice KindleAdviseReadingProcess(const char* odex,
++                                                       const char* boot, const char* fonts) {
++  KindleReadingAdvice result;
++  const bool enable_boot = boot != nullptr && strcmp(boot, "1") == 0;
++  const bool enable_fonts = fonts != nullptr && strcmp(fonts, "1") == 0;
++  if ((!enable_boot && !enable_fonts) || !KindleWeReadOatPath(odex)) return result;
++  FILE* command = fopen("/proc/self/cmdline", "re");
++  if (command == nullptr) return result;
++  char name[64];
++  const size_t size = fread(name, 1, sizeof(name), command);
++  fclose(command);
++  if (!KindleWeReadCommandLine(name, size)) return result;
++  result.scoped_process = true;
++  FILE* maps = fopen("/proc/self/maps", "re");
++  if (maps == nullptr) { ++result.failures; return result; }
++  KindleAdviseReadingMaps(maps, enable_boot, enable_fonts, &result);
++  fclose(maps);
++  return result;
++}
++}  // namespace art
++#endif  // ART_RUNTIME_KINDLE_READING_READAHEAD_H_

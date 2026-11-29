@@ -1,0 +1,4 @@
+cohort	query_mode	valid_performance_sample	requested_uptime_s	app_ready_uptime_s	elapsed_s	outcome
+baseline-rvDFAR	legacy	1	78838.13	78867.77	29.64	stopped_power_0
+candidate-66KvKP	native	0	79858.21			startup_sleep_before_container_ready
+candidate-ptKjxM	native	1	80313.79	80345.71	31.92	stopped_power_0

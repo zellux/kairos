@@ -1,0 +1,398 @@
+run	code_module	symbol	samples	share_pct
+Geosa7	libc.so	memset	4214	48.18
+Geosa7	boot-framework.oat	unknown	438	5.01
+Geosa7	libart.so	art::mirror::Class::DescriptorEquals(char const*)	399	4.56
+Geosa7	libft2.so	unknown	305	3.49
+Geosa7	libart.so	bool art::interpreter::DoCall<false, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	247	2.82
+Geosa7	libart.so	art::mirror::String::Equals(art::mirror::String*)	199	2.28
+Geosa7	libart.so	art::LinkVirtualHashTable::FindAndRemove(art::MethodNameAndSignatureComparator*)	173	1.98
+Geosa7	libart.so	art::interpreter::ArtInterpreterToCompiledCodeBridge(art::Thread*, art::ArtMethod*, art::DexFile::CodeItem const*, art::ShadowFrame*, art::JValue*)	161	1.84
+Geosa7	libart.so	art::CodeInfoEncoding::CodeInfoEncoding(void const*)	139	1.59
+Geosa7	libharfbuzz_ng.so	unknown	133	1.52
+Geosa7	libandroidfw.so	android::ResTable::getEntry(android::ResTable::PackageGroup const*, int, int, android::ResTable_config const*, android::ResTable::Entry*) const	131	1.50
+Geosa7	libart.so	artQuickToInterpreterBridge	125	1.43
+Geosa7	boot.oat	unknown	116	1.33
+Geosa7	base.odex	unknown	106	1.21
+Geosa7	libart.so	art::DexFile::FindClassDef(char const*, unsigned int) const	102	1.17
+Geosa7	boot-core-libart.oat	unknown	99	1.13
+Geosa7	libart.so	art::mirror::Class::FindDeclaredVirtualMethod(art::StringPiece const&, art::Signature const&, unsigned int)	98	1.12
+Geosa7	libft2.so	FT_Stream_ReadUShort	81	0.93
+Geosa7	libart.so	art::mirror::Class::FindDeclaredDirectMethod(art::StringPiece const&, art::Signature const&, unsigned int)	78	0.89
+Geosa7	libart.so	art::Signature::operator==(art::Signature const&) const	75	0.86
+Geosa7	libart.so	art::ClassLinker::LoadMethod(art::Thread*, art::DexFile const&, art::ClassDataItemIterator const&, art::Handle<art::mirror::Class>, art::ArtMethod*)	64	0.73
+Geosa7	libart.so	art::TypeLookupTable::IsStringsEquals(char const*, unsigned int) const	60	0.69
+Geosa7	libart.so	art::FindFieldFast(unsigned int, art::ArtMethod*, art::FindFieldType, unsigned int)	58	0.66
+Geosa7	libart.so	art::ClassDataItemIterator::ReadClassDataHeader()	42	0.48
+Geosa7	libart.so	art::OatDexFile::GetOatClass(unsigned short) const	40	0.46
+Geosa7	libart.so	art::Thread::InternalStackTraceToStackTraceElementArray(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobjectArray*, int*)	39	0.45
+Geosa7	libc.so	memcpy	37	0.42
+Geosa7	libart.so	art::MethodNameAndSignatureComparator::HasSameNameAndSignature(art::ArtMethod*)	33	0.38
+Geosa7	libskia.so	unknown	31	0.35
+Geosa7	libart.so	bool art::interpreter::DoCall<false, true>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	29	0.33
+Geosa7	libart.so	art::ClassLinker::ResolveString(art::DexFile const&, unsigned int, art::Handle<art::mirror::DexCache>)	27	0.31
+Geosa7	libicuuc.so	unknown	27	0.31
+Geosa7	libart.so	art::OatFile::OatMethod::LinkMethod(art::ArtMethod*) const	25	0.29
+Geosa7	libart.so	art::mirror::Class::GetSourceFile()	25	0.29
+Geosa7	libart.so	art::InternTable::Insert(art::mirror::String*, bool, bool)	23	0.26
+Geosa7	libart.so	art::ArtMethod* art::ClassLinker::ResolveMethod<(art::ClassLinker::ResolveMode)0>(art::DexFile const&, unsigned int, art::Handle<art::mirror::DexCache>, art::Handle<art::mirror::ClassLoader>, art::ArtMethod*, art::InvokeType)	20	0.23
+Geosa7	libart.so	art::DexFile::DecodeDebugPositionInfo(art::DexFile::CodeItem const*, bool (*)(void*, art::DexFile::PositionInfo const&), void*) const	20	0.23
+Geosa7	libandroid_runtime.so	unknown	17	0.19
+Geosa7	libart.so	art::ClassLinker::SizeOfClassWithoutEmbeddedTables(art::DexFile const&, art::DexFile::ClassDef const&)	16	0.18
+Geosa7	libart.so	art::mirror::Class::GetDescriptor(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >*)	14	0.16
+Geosa7	libhwui.so	unknown	14	0.16
+Geosa7	libart.so	art::ClassLinker::ResolveFieldJLS(art::DexFile const&, unsigned int, art::Handle<art::mirror::DexCache>, art::Handle<art::mirror::ClassLoader>)	13	0.15
+Geosa7	libart.so	art::ClassLinker::ResolveMethodExceptionHandlerTypes(art::ArtMethod*)	13	0.15
+Geosa7	libart.so	art::ClassLinker::ResolveType(art::DexFile const&, unsigned short, art::Handle<art::mirror::DexCache>, art::Handle<art::mirror::ClassLoader>)	12	0.14
+Geosa7	libc.so	memcmp	12	0.14
+Geosa7	libart.so	art::HasSameSignatureWithDifferentClassLoaders(art::Thread*, unsigned int, art::Handle<art::mirror::Class>, art::Handle<art::mirror::Class>, art::ArtMethod*, art::ArtMethod*)	11	0.13
+Geosa7	libc.so	strlen	11	0.13
+Geosa7	libart.so	art::InvokeWithVarArgs(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)	10	0.11
+Geosa7	libart.so	art::JValue art::interpreter::ExecuteSwitchImpl<true, false>(art::Thread*, art::DexFile::CodeItem const*, art::ShadowFrame&, art::JValue, bool)	10	0.11
+Geosa7	libart.so	art::mirror::FindFieldByNameAndType(art::LengthPrefixedArray<art::ArtField>*, art::StringPiece const&, art::StringPiece const&)	10	0.11
+Geosa7	libart.so	bool art::interpreter::DoCall<true, false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	10	0.11
+Geosa7	libicuuc.so	icu_56::RuleBasedBreakIterator::handleNext(icu_56::RBBIStateTable const*)	9	0.10
+Geosa7	libicuuc.so	uscript_getScript_56	9	0.10
+Geosa7	libmoai-sqlite.so	unknown	8	0.09
+Geosa7	libart.so	art::EncodedStaticFieldValueIterator::EncodedStaticFieldValueIterator(art::DexFile const&, art::Handle<art::mirror::DexCache>*, art::Handle<art::mirror::ClassLoader>*, art::ClassLinker*, art::DexFile::ClassDef const&)	8	0.09
+Geosa7	libicuuc.so	u_charType_56	8	0.09
+Geosa7	libart.so	MterpInvokeSuper	7	0.08
+Geosa7	libart.so	art::ArtMethod::GetReturnType(bool, unsigned int)	7	0.08
+Geosa7	libart.so	bool art::interpreter::DoFieldGet<(art::FindFieldType)0, (art::Primitive::Type)0, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short)	7	0.08
+Geosa7	libart.so	MterpInvokeInterface	6	0.07
+Geosa7	libc.so	strcmp	6	0.07
+Geosa7	libgui.so	unknown	6	0.07
+Geosa7	libicuuc.so	u_strlen_56	6	0.07
+Geosa7	libart.so	MterpInvokeVirtualQuick	5	0.06
+Geosa7	libart.so	art::ClassLinker::FixupStaticTrampolines(art::mirror::Class*)	5	0.06
+Geosa7	libart.so	art::ClassLinker::LinkFields(art::Thread*, art::Handle<art::mirror::Class>, bool, unsigned int*)	5	0.06
+Geosa7	libart.so	art::DexFile::SearchAnnotationSet(art::DexFile::AnnotationSetItem const*, char const*, unsigned int) const	5	0.06
+Geosa7	libart.so	art::InvokeVirtualOrInterfaceWithVarArgs(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, std::__va_list)	5	0.06
+Geosa7	libart.so	art::LinkFieldsComparator::operator()(art::ArtField*, art::ArtField*)	5	0.06
+Geosa7	libz.so	inflate_fast	5	0.06
+Geosa7	libmoai-sqlite.so	android::CursorWindow::clear()	4	0.05
+Geosa7	libandroidfw.so	unknown	4	0.05
+Geosa7	libart.so	art::ArtMethod* art::ClassLinker::ResolveMethod<(art::ClassLinker::ResolveMode)1>(art::DexFile const&, unsigned int, art::Handle<art::mirror::DexCache>, art::Handle<art::mirror::ClassLoader>, art::ArtMethod*, art::InvokeType)	4	0.05
+Geosa7	libart.so	art::JNI::GetLongField(_JNIEnv*, _jobject*, _jfieldID*)	4	0.05
+Geosa7	libart.so	artQuickResolutionTrampoline	4	0.05
+Geosa7	libicuuc.so	res_countArrayItems_56	4	0.05
+Geosa7	libicuuc.so	ubidi_getClass_56	4	0.05
+Geosa7	libjavacore.so	unknown	4	0.05
+Geosa7	libminikin.so	unknown	4	0.05
+Geosa7	libz.so	crc32	4	0.05
+Geosa7	libz.so	inflate	4	0.05
+Geosa7	libandroidfw.so	android::ResStringPool::string8At(unsigned int, unsigned int*) const	3	0.03
+Geosa7	libart.so	art::ClassLinker::LinkInterfaceMethods(art::Thread*, art::Handle<art::mirror::Class>, std::__1::unordered_map<unsigned int, art::ClassLinker::MethodTranslation, std::__1::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, art::ClassLinker::MethodTranslation> > > const&, bool*, art::ArtMethod**)	3	0.03
+Geosa7	libart.so	art::Class_getDeclaredField(_JNIEnv*, _jobject*, _jstring*)	3	0.03
+Geosa7	libart.so	art::CodeInfo::GetStackMapForNativePcOffset(unsigned int, art::CodeInfoEncoding const&) const	3	0.03
+Geosa7	libart.so	art::ComputeModifiedUtf8Hash(char const*)	3	0.03
+Geosa7	libart.so	art::JNI::GetIntField(_JNIEnv*, _jobject*, _jfieldID*)	3	0.03
+Geosa7	libart.so	artInvokeInterfaceTrampoline	3	0.03
+Geosa7	libart.so	artIsAssignableFromCode	3	0.03
+Geosa7	libart.so	bool art::interpreter::DoFieldGet<(art::FindFieldType)6, (art::Primitive::Type)5, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short)	3	0.03
+Geosa7	libicuuc.so	res_getString_56	3	0.03
+Geosa7	libicuuc.so	u_charDirection_56	3	0.03
+Geosa7	libicuuc.so	uscript_getShortName_56	3	0.03
+Geosa7	libicuuc.so	utrie_unserialize_56	3	0.03
+Geosa7	libpng.so	unknown	3	0.03
+Geosa7	app_process32	sigprocmask	2	0.02
+Geosa7	boot-conscrypt.oat	unknown	2	0.02
+Geosa7	libandroid_runtime.so	GraphicsJNI::legacyBitmapConfigToColorType(int)	2	0.02
+Geosa7	libart.so	art::ArtMethod::EqualParameters(art::Handle<art::mirror::ObjectArray<art::mirror::Class> >)	2	0.02
+Geosa7	libart.so	art::ClassLinker::LoadSuperAndInterfaces(art::Handle<art::mirror::Class>, art::DexFile const&)	2	0.02
+Geosa7	libart.so	art::ClassTable::Lookup(char const*, unsigned int)	2	0.02
+Geosa7	libart.so	art::DexFile::GetIndexForClassDef(art::DexFile::ClassDef const&) const	2	0.02
+Geosa7	libart.so	art::DotToDescriptor(char const*)	2	0.02
+Geosa7	libart.so	art::Instruction::SizeInCodeUnitsComplexOpcode() const	2	0.02
+Geosa7	libart.so	art::ThreadPool::AddTask(art::Thread*, art::Task*)	2	0.02
+Geosa7	libart.so	art::UnboxPrimitiveForResult(art::mirror::Object*, art::mirror::Class*, art::JValue*)	2	0.02
+Geosa7	libart.so	art::VMRuntime_addressOf(_JNIEnv*, _jobject*, _jobject*)	2	0.02
+Geosa7	libart.so	artMterpAsmInstructionStart	2	0.02
+Geosa7	libart.so	artQuickProxyInvokeHandler	2	0.02
+Geosa7	libart.so	art_quick_alloc_object_rosalloc	2	0.02
+Geosa7	libart.so	art_quick_invoke_static_stub	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoFieldGet<(art::FindFieldType)2, (art::Primitive::Type)5, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short)	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoFieldGet<(art::FindFieldType)4, (art::Primitive::Type)0, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short)	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoFieldPut<(art::FindFieldType)3, (art::Primitive::Type)1, true, false>(art::Thread*, art::ShadowFrame const&, art::Instruction const*, unsigned short)	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoFieldPut<(art::FindFieldType)3, (art::Primitive::Type)5, true, false>(art::Thread*, art::ShadowFrame const&, art::Instruction const*, unsigned short)	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoFieldPut<(art::FindFieldType)5, (art::Primitive::Type)0, false, false>(art::Thread*, art::ShadowFrame const&, art::Instruction const*, unsigned short)	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoInvoke<(art::InvokeType)2, false, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	2	0.02
+Geosa7	libart.so	bool art::interpreter::DoInvoke<(art::InvokeType)4, false, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	2	0.02
+Geosa7	libft2.so	FT_Stream_ReadFields	2	0.02
+Geosa7	libgui.so	android::DisplayEventReceiver::getEvents(android::DisplayEventReceiver::Event*, unsigned int)	2	0.02
+Geosa7	libharfbuzz_ng.so	hb_buffer_reference	2	0.02
+Geosa7	libicuuc.so	icu_56::BytesTrie::next(int)	2	0.02
+Geosa7	libicuuc.so	icu_56::RuleBasedBreakIterator::setText(UText*, UErrorCode&)	2	0.02
+Geosa7	libicuuc.so	icu_56::UnicodeSet::applyPattern(icu_56::RuleCharacterIterator&, icu_56::SymbolTable const*, icu_56::UnicodeString&, unsigned int, icu_56::UnicodeSet& (icu_56::UnicodeSet::*)(int), UErrorCode&)	2	0.02
+Geosa7	libicuuc.so	res_getArrayItem_56	2	0.02
+Geosa7	libicuuc.so	ubidi_setPara_56	2	0.02
+Geosa7	libicuuc.so	umtx_lock_56	2	0.02
+Geosa7	libicuuc.so	ures_openDirect_56	2	0.02
+Geosa7	libminikin.so	android::FontCollection::itemize(unsigned short const*, unsigned int, android::FontStyle, std::__1::vector<android::FontCollection::Run, std::__1::allocator<android::FontCollection::Run> >*) const	2	0.02
+Geosa7	libopenjdkjvm.so	libunwind::Registers_arm::restoreiWMMXControl(unsigned int*)	2	0.02
+Geosa7	libpng.so	png_check_IHDR	2	0.02
+Geosa7	libpng.so	png_sig_cmp	2	0.02
+Geosa7	libskia.so	S32_opaque_D32_filter_DX_neon(SkBitmapProcState const&, unsigned int const*, int, unsigned int*)	2	0.02
+Geosa7	libskia.so	SkBaseSemaphore::deleteSemaphore()	2	0.02
+Geosa7	libskia.so	SkScalerContext::getMetrics(SkGlyph*)	2	0.02
+Geosa7	libskia.so	SkScalerContext_FreeType_Base::generateGlyphImage(FT_FaceRec_*, SkGlyph const&)	2	0.02
+Geosa7	libskia.so	VP8ParseProba	2	0.02
+Geosa7	libz.so	inflateInit_	2	0.02
+Geosa7	libz.so	inflate_table	2	0.02
+Geosa7	libleveldb-android.so	leveldb::Hash(char const*, unsigned int, unsigned int)	1	0.01
+Geosa7	libleveldb-android.so	leveldb::InternalKey::user_key() const	1	0.01
+Geosa7	libleveldb-android.so	leveldb::TableCache::Get(leveldb::ReadOptions const&, unsigned long long, unsigned long long, leveldb::Slice const&, void*, void (*)(void*, leveldb::Slice const&, leveldb::Slice const&))	1	0.01
+Geosa7	libandroid_runtime.so	JavaPixelAllocator::JavaPixelAllocator(_JNIEnv*)	1	0.01
+Geosa7	libandroid_runtime.so	NinePatchPeeker::readChunk(char const*, void const*, unsigned int)	1	0.01
+Geosa7	libandroid_runtime.so	android::AssetStreamAdaptor::AssetStreamAdaptor(android::Asset*)	1	0.01
+Geosa7	libandroid_runtime.so	android::sp<android::IGraphicBufferProducer>::~sp()	1	0.01
+Geosa7	libandroid_runtime.so	android::uirenderer::LinearInterpolator::~LinearInterpolator()	1	0.01
+Geosa7	libandroidfw.so	FindEntry	1	0.01
+Geosa7	libandroidfw.so	GetFileDescriptor	1	0.01
+Geosa7	libandroidfw.so	android::Asset::createFromUncompressedMap(android::FileMap*, android::Asset::AccessMode)	1	0.01
+Geosa7	libandroidfw.so	android::AssetManager::ZipSet::getIndex(android::String8 const&) const	1	0.01
+Geosa7	libandroidfw.so	android::AssetManager::openNonAsset(int, char const*, android::Asset::AccessMode)	1	0.01
+Geosa7	libandroidfw.so	android::ResTable::lock() const	1	0.01
+Geosa7	libandroidfw.so	android::ResXMLParser::nextNode()	1	0.01
+Geosa7	libandroidfw.so	android::Res_png_9patch::serializedSize() const	1	0.01
+Geosa7	libandroidfw.so	android::ZipFileRO::findEntryByName(char const*) const	1	0.01
+Geosa7	libandroidfw.so	android::localeDataComputeScript(char*, char const*, char const*)	1	0.01
+Geosa7	libart.so	art::ArtMethod::GetOatQuickMethodHeader(unsigned int)	1	0.01
+Geosa7	libart.so	art::ClassLinker::FillImtFromSuperClass(art::Handle<art::mirror::Class>, art::ArtMethod*, art::ArtMethod*, bool*, art::ArtMethod**)	1	0.01
+Geosa7	libart.so	art::ClassLinker::FindClassInPathClassLoader(art::ScopedObjectAccessAlreadyRunnable&, art::Thread*, char const*, unsigned int, art::Handle<art::mirror::ClassLoader>, art::mirror::Class**)	1	0.01
+Geosa7	libart.so	art::ClassLinker::FindOatMethodFor(art::ArtMethod*, bool*)	1	0.01
+Geosa7	libart.so	art::ClassLinker::GetDescriptorForProxy(art::mirror::Class*)	1	0.01
+Geosa7	libart.so	art::ClassLinker::LinkVirtualMethods(art::Thread*, art::Handle<art::mirror::Class>, std::__1::unordered_map<unsigned int, art::ClassLinker::MethodTranslation, std::__1::hash<unsigned int>, std::__1::equal_to<unsigned int>, std::__1::allocator<std::__1::pair<unsigned int const, art::ClassLinker::MethodTranslation> > >*)	1	0.01
+Geosa7	libart.so	art::ClassLinker::ValidateSuperClassDescriptors(art::Handle<art::mirror::Class>)	1	0.01
+Geosa7	libart.so	art::Class_getDeclaredConstructorInternal(_JNIEnv*, _jobject*, _jobjectArray*)	1	0.01
+Geosa7	libart.so	art::Class_getNameNative(_JNIEnv*, _jobject*)	1	0.01
+Geosa7	libart.so	art::DexFile::GetDeclaringClass(art::Handle<art::mirror::Class>) const	1	0.01
+Geosa7	libart.so	art::DexFile::GetInnerClassFlags(art::Handle<art::mirror::Class>, unsigned int*) const	1	0.01
+Geosa7	libart.so	art::DexFile::GetLineNumFromPC(art::ArtMethod*, unsigned int) const	1	0.01
+Geosa7	libart.so	art::DexFile::ProcessAnnotationValue(art::Handle<art::mirror::Class>, unsigned char const**, art::DexFile::AnnotationValue*, art::Handle<art::mirror::Class>, art::DexFile::AnnotationResultStyle) const	1	0.01
+Geosa7	libart.so	art::EnsureInitialized(art::Thread*, art::mirror::Class*)	1	0.01
+Geosa7	libart.so	art::GetCalleeSaveMethodCaller(art::ArtMethod**, art::Runtime::CalleeSaveType, bool)	1	0.01
+Geosa7	libart.so	art::InternTable::Table::Remove(art::mirror::String*)	1	0.01
+Geosa7	libart.so	art::InvokeMethod(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned int)	1	0.01
+Geosa7	libart.so	art::InvokeProxyInvocationHandler(art::ScopedObjectAccessAlreadyRunnable&, char const*, _jobject*, _jobject*, std::__1::vector<jvalue, std::__1::allocator<jvalue> >&)	1	0.01
+Geosa7	libart.so	art::JNI::CallLongMethodV(_JNIEnv*, _jobject*, _jmethodID*, std::__va_list)	1	0.01
+Geosa7	libart.so	art::JNI::CallStaticObjectMethodA(_JNIEnv*, _jclass*, _jmethodID*, jvalue*)	1	0.01
+Geosa7	libart.so	art::JNI::CallVoidMethodV(_JNIEnv*, _jobject*, _jmethodID*, std::__va_list)	1	0.01
+Geosa7	libart.so	art::JNI::GetFloatField(_JNIEnv*, _jobject*, _jfieldID*)	1	0.01
+Geosa7	libart.so	art::JNI::GetStringLength(_JNIEnv*, _jstring*)	1	0.01
+Geosa7	libart.so	art::JNI::SetLongField(_JNIEnv*, _jobject*, _jfieldID*, long long)	1	0.01
+Geosa7	libart.so	art::PrettyDescriptor(art::mirror::Class*)	1	0.01
+Geosa7	libart.so	art::PrettyDescriptor(char const*)	1	0.01
+Geosa7	libart.so	art::Primitive::Descriptor(art::Primitive::Type)	1	0.01
+Geosa7	libart.so	art::Runtime::IsShuttingDown(art::Thread*)	1	0.01
+Geosa7	libart.so	art::Thread::ThrowNewException(char const*, char const*)	1	0.01
+Geosa7	libart.so	art::ThrowException(char const*, art::mirror::Class*, char const*, std::__va_list*)	1	0.01
+Geosa7	libart.so	art::ThrowNoSuchFieldException(art::mirror::Class*, art::StringPiece const&)	1	0.01
+Geosa7	libart.so	art::WellKnownClasses::StringInitToStringFactoryMethodID(_jmethodID*)	1	0.01
+Geosa7	libart.so	art::gc::TaskProcessor::AddTask(art::Thread*, art::gc::HeapTask*)	1	0.01
+Geosa7	libart.so	art::gc::allocator::RosAlloc::RevokeThreadLocalRuns(art::Thread*)	1	0.01
+Geosa7	libart.so	art::gc::space::MallocSpace::MoreCore(int)	1	0.01
+Geosa7	libart.so	art::instrumentation::Instrumentation::UpdateMethodsCode(art::ArtMethod*, void const*)	1	0.01
+Geosa7	libart.so	art::mirror::Array::CopyOf(art::Thread*, int)	1	0.01
+Geosa7	libart.so	art::mirror::Class::FindDeclaredDirectMethod(art::StringPiece const&, art::StringPiece const&, unsigned int)	1	0.01
+Geosa7	libart.so	art::mirror::Class::FindVirtualMethod(art::mirror::DexCache const*, unsigned int, unsigned int)	1	0.01
+Geosa7	libart.so	art::mirror::Field* art::mirror::Field::CreateFromArtField<false>(art::Thread*, art::ArtField*, bool)	1	0.01
+Geosa7	libart.so	art::mirror::Object* art::gc::Heap::AllocObjectWithAllocator<true, true, art::mirror::SetLengthToUsableSizeVisitor>(art::Thread*, art::mirror::Class*, unsigned int, art::gc::AllocatorType, art::mirror::SetLengthToUsableSizeVisitor const&)	1	0.01
+Geosa7	libart.so	art::mirror::ObjectArray<art::mirror::Object*>::Alloc(art::Thread*, art::mirror::Class*, int, art::gc::AllocatorType)	1	0.01
+Geosa7	libart.so	art::mirror::String::GetUtfLength()	1	0.01
+Geosa7	libart.so	art::mirror::String::ToModifiedUtf8()	1	0.01
+Geosa7	libart.so	artAllocArrayFromCodeRosAlloc	1	0.01
+Geosa7	libart.so	artGetBooleanInstanceFromCode	1	0.01
+Geosa7	libart.so	artSet32StaticFromCode	1	0.01
+Geosa7	libart.so	art_quick_imt_conflict_trampoline	1	0.01
+Geosa7	libart.so	art_quick_indexof	1	0.01
+Geosa7	libart.so	art_quick_resolve_string	1	0.01
+Geosa7	libart.so	bool art::interpreter::DoCall<true, true>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	1	0.01
+Geosa7	libart.so	bool art::interpreter::DoFieldPut<(art::FindFieldType)1, (art::Primitive::Type)0, true, false>(art::Thread*, art::ShadowFrame const&, art::Instruction const*, unsigned short)	1	0.01
+Geosa7	libart.so	bool art::interpreter::DoInvoke<(art::InvokeType)0, false, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	1	0.01
+Geosa7	libart.so	bool art::interpreter::DoInvoke<(art::InvokeType)3, false, true>(art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, art::JValue*)	1	0.01
+Geosa7	libart.so	bool art::mirror::Class::ResolvedMethodAccessTest<true, true, (art::InvokeType)3>(art::mirror::Class*, art::ArtMethod*, unsigned int, art::mirror::DexCache*)	1	0.01
+Geosa7	libart.so	bool art::mirror::Class::ResolvedMethodAccessTest<true, true, (art::InvokeType)4>(art::mirror::Class*, art::ArtMethod*, unsigned int, art::mirror::DexCache*)	1	0.01
+Geosa7	libart.so	bool art::mirror::ObjectArray<art::mirror::Class>::CheckAssignable<(art::VerifyObjectFlags)0>(art::mirror::Class*)	1	0.01
+Geosa7	libart.so	constvalop_long_to_double	1	0.01
+Geosa7	libart.so	unknown	1	0.01
+Geosa7	libart.so	void art::JNI::GetPrimitiveArrayRegion<_jbyteArray*, signed char, art::mirror::PrimitiveArray<signed char> >(_JNIEnv*, _jbyteArray*, int, int, signed char*)	1	0.01
+Geosa7	libbinder.so	std::__1::vector<float, std::__1::allocator<float> >::__append(unsigned int)	1	0.01
+Geosa7	libc++.so	std::__1::ctype<char>::do_widen(char) const	1	0.01
+Geosa7	libc.so	__pow5mult_D2A	1	0.01
+Geosa7	libc.so	__strchr_chk	1	0.01
+Geosa7	libc.so	bsearch	1	0.01
+Geosa7	libc.so	qsort	1	0.01
+Geosa7	libc.so	strncmp	1	0.01
+Geosa7	libc.so	strtof	1	0.01
+Geosa7	libcrypto.so	RAND_bytes	1	0.01
+Geosa7	libcrypto.so	unknown	1	0.01
+Geosa7	libft2.so	FT_Activate_Size	1	0.01
+Geosa7	libft2.so	FT_CMap_New	1	0.01
+Geosa7	libft2.so	FT_GlyphLoader_Rewind	1	0.01
+Geosa7	libft2.so	FT_List_Finalize	1	0.01
+Geosa7	libft2.so	FT_Load_Glyph	1	0.01
+Geosa7	libft2.so	FT_New_Size	1	0.01
+Geosa7	libft2.so	FT_Outline_Get_CBox	1	0.01
+Geosa7	libft2.so	FT_Set_Transform	1	0.01
+Geosa7	libft2.so	FT_Stream_ExtractFrame	1	0.01
+Geosa7	libft2.so	FT_Stream_Read	1	0.01
+Geosa7	libft2.so	FT_Stream_ReadULong	1	0.01
+Geosa7	libft2.so	FT_Stream_Seek	1	0.01
+Geosa7	libft2.so	ft_mem_realloc	1	0.01
+Geosa7	libgui.so	android::BitTube::recvObjects(android::sp<android::BitTube> const&, void*, unsigned int, unsigned int)	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_buffer_add_utf16	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_buffer_clear_contents	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_face_make_immutable	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_font_funcs_destroy	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_font_set_funcs	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_ot_layout_has_positioning	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_ot_layout_language_find_feature	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_ot_layout_language_get_required_feature	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_ot_layout_table_choose_script	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_script_from_string	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_segment_properties_equal	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_shape	1	0.01
+Geosa7	libharfbuzz_ng.so	hb_unicode_script	1	0.01
+Geosa7	libhwui.so	android::Canvas::drawText(unsigned short const*, int, int, int, float, float, int, android::Paint const&, android::Typeface*)	1	0.01
+Geosa7	libhwui.so	android::NinePatch::Draw(SkCanvas*, SkRect const&, SkBitmap const&, android::Res_png_9patch const&, SkPaint const*, SkRegion**)	1	0.01
+Geosa7	libhwui.so	android::uirenderer::PathParser::getPathDataFromAsciiString(android::uirenderer::VectorDrawable::Path::Data*, android::uirenderer::PathParser::ParseResult*, char const*, unsigned int)	1	0.01
+Geosa7	libhwui.so	android::uirenderer::RenderNode::RenderNode()	1	0.01
+Geosa7	libhwui.so	android::uirenderer::VectorDrawable::FullPath::FullPath(android::uirenderer::VectorDrawable::FullPath const&)	1	0.01
+Geosa7	libhwui.so	android::uirenderer::VectorDrawable::Tree::allocateBitmapIfNeeded(SkBitmap*, int, int)	1	0.01
+Geosa7	libicui18n.so	icu_56::RegexCompile::createSetForProperty(icu_56::UnicodeString const&, signed char)	1	0.01
+Geosa7	libicui18n.so	icu_56::RegexCompile::scanProp()	1	0.01
+Geosa7	libicuuc.so	icu_56::BreakIterator::createLineInstance(icu_56::Locale const&, UErrorCode&)	1	0.01
+Geosa7	libicuuc.so	icu_56::BreakIterator::makeInstance(icu_56::Locale const&, int, UErrorCode&)	1	0.01
+Geosa7	libicuuc.so	icu_56::CharString::append(char const*, int, UErrorCode&)	1	0.01
+Geosa7	libicuuc.so	icu_56::CharacterIterator::CharacterIterator(int)	1	0.01
+Geosa7	libicuuc.so	icu_56::ICU_Utility::skipWhitespace(icu_56::UnicodeString const&, int&, signed char)	1	0.01
+Geosa7	libicuuc.so	icu_56::Locale::Locale()	1	0.01
+Geosa7	libicuuc.so	icu_56::Locale::createFromName(char const*)	1	0.01
+Geosa7	libicuuc.so	icu_56::LocaleBased::setLocaleIDs(char const*, char const*)	1	0.01
+Geosa7	libicuuc.so	icu_56::PatternProps::skipWhiteSpace(unsigned short const*, int)	1	0.01
+Geosa7	libicuuc.so	icu_56::RuleBasedBreakIterator::reset()	1	0.01
+Geosa7	libicuuc.so	icu_56::StringPiece::StringPiece(char const*)	1	0.01
+Geosa7	libicuuc.so	icu_56::UCharCharacterIterator::UCharCharacterIterator(unsigned short const*, int)	1	0.01
+Geosa7	libicuuc.so	icu_56::UnicodeSet::applyPropertyPattern(icu_56::UnicodeString const&, icu_56::ParsePosition&, UErrorCode&)	1	0.01
+Geosa7	libicuuc.so	icu_56::UnicodeSet::ensureBufferCapacity(int, UErrorCode&)	1	0.01
+Geosa7	libicuuc.so	u_UCharsToChars_56	1	0.01
+Geosa7	libicuuc.so	u_getIntPropertyValue_56	1	0.01
+Geosa7	libicuuc.so	ubidi_countRuns_56	1	0.01
+Geosa7	libicuuc.so	ubidi_open_56	1	0.01
+Geosa7	libicuuc.so	udata_open_56	1	0.01
+Geosa7	libicuuc.so	uhash_igeti_56	1	0.01
+Geosa7	libicuuc.so	uloc_getKeywordValue_56	1	0.01
+Geosa7	libicuuc.so	uloc_getName_56	1	0.01
+Geosa7	libicuuc.so	uprv_isInvariantUString_56	1	0.01
+Geosa7	libicuuc.so	uprv_malloc_56	1	0.01
+Geosa7	libicuuc.so	uprv_pathIsAbsolute_56	1	0.01
+Geosa7	libicuuc.so	ustr_hashCharsN_56	1	0.01
+Geosa7	libinput.so	android::InputChannel::receiveMessage(android::InputMessage*)	1	0.01
+Geosa7	libinput.so	android::InputConsumer::consume(android::InputEventFactoryInterface*, bool, long long, unsigned int*, android::InputEvent**)	1	0.01
+Geosa7	libinput.so	unknown	1	0.01
+Geosa7	libjavacrypto.so	unknown	1	0.01
+Geosa7	libm.so	fmaxf	1	0.01
+Geosa7	libm.so	hypotf	1	0.01
+Geosa7	libminikin.so	android::FontCollection::baseFontFaked(android::FontStyle)	1	0.01
+Geosa7	libminikin.so	android::FontLanguageListCache::getById(unsigned int)	1	0.01
+Geosa7	libminikin.so	android::Layout::measureText(unsigned short const*, unsigned int, unsigned int, unsigned int, int, android::FontStyle const&, android::MinikinPaint const&, android::FontCollection const*, float*)	1	0.01
+Geosa7	libminikin.so	android::Singleton<android::LayoutEngine>::getInstance()	1	0.01
+Geosa7	libminikin.so	android::WordBreaker::setLocale(icu_56::Locale const&)	1	0.01
+Geosa7	libminikin.so	android::assertMinikinLocked()	1	0.01
+Geosa7	libminikin.so	android::getHbFontLocked(android::MinikinFont*)	1	0.01
+Geosa7	libminikin.so	getPrevWordBreakForCache(unsigned short const*, unsigned int, unsigned int)	1	0.01
+Geosa7	libnativeloader.so	std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::operator=(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> > const&)	1	0.01
+Geosa7	libnativeloader.so	unknown	1	0.01
+Geosa7	libopenjdk.so	Math_ceil	1	0.01
+Geosa7	libpng.so	png_chunk_unknown_handling	1	0.01
+Geosa7	libpng.so	png_create_read_struct	1	0.01
+Geosa7	libpng.so	png_handle_tRNS	1	0.01
+Geosa7	libpng.so	png_handle_unknown	1	0.01
+Geosa7	libpng.so	png_init_read_transformations	1	0.01
+Geosa7	libpng.so	png_read_sig	1	0.01
+Geosa7	libpng.so	png_read_transform_info	1	0.01
+Geosa7	libpng.so	png_set_IHDR	1	0.01
+Geosa7	libpng.so	png_set_error_fn	1	0.01
+Geosa7	libpng.so	png_set_keep_unknown_chunks	1	0.01
+Geosa7	libpng.so	png_set_longjmp_fn	1	0.01
+Geosa7	libpng.so	png_set_mem_fn	1	0.01
+Geosa7	libpng.so	png_set_read_fn	1	0.01
+Geosa7	libpng.so	png_user_version_check	1	0.01
+Geosa7	libskia.so	GetValue* volatile	1	0.01
+Geosa7	libskia.so	LDspInit* volatile	1	0.01
+Geosa7	libskia.so	S32A_Opaque_BlitRow32_neon_src_alpha(unsigned int*, unsigned int const*, int, unsigned int)	1	0.01
+Geosa7	libskia.so	Sk3DView::Sk3DView()	1	0.01
+Geosa7	libskia.so	SkAAClip::SkAAClip()	1	0.01
+Geosa7	libskia.so	SkAndroidCodec::NewFromStream(SkStream*, SkPngChunkReader*)	1	0.01
+Geosa7	libskia.so	SkAndroidCodec::getSampledDimensions(int) const	1	0.01
+Geosa7	libskia.so	SkBitmap::SkBitmap()	1	0.01
+Geosa7	libskia.so	SkBitmap::extractSubset(SkBitmap*, SkIRect const&) const	1	0.01
+Geosa7	libskia.so	SkBitmap::setInfo(SkImageInfo const&, unsigned int)	1	0.01
+Geosa7	libskia.so	SkBitmapDevice::onAttachToCanvas(SkCanvas*)	1	0.01
+Geosa7	libskia.so	SkBitmapProcState::SkBitmapProcState(SkBitmapProvider const&, SkShader::TileMode, SkShader::TileMode)	1	0.01
+Geosa7	libskia.so	SkBlitRow::PlatformProcs32(unsigned int)	1	0.01
+Geosa7	libskia.so	SkBlitter::ChooseSprite(SkPixmap const&, SkPaint const&, SkPixmap const&, int, int, SkSmallAllocator<3u, 1500u>*)	1	0.01
+Geosa7	libskia.so	SkCanvas::SkCanvas(SkBitmap const&)	1	0.01
+Geosa7	libskia.so	SkCanvas::drawPosText(void const*, unsigned int, SkPoint const*, SkPaint const&)	1	0.01
+Geosa7	libskia.so	SkCanvas::scale(float, float)	1	0.01
+Geosa7	libskia.so	SkCanvas::updateDeviceCMCache()	1	0.01
+Geosa7	libskia.so	SkChopCubicAtYExtrema(SkPoint const*, SkPoint*)	1	0.01
+Geosa7	libskia.so	SkClipStack::SkClipStack()	1	0.01
+Geosa7	libskia.so	SkCodec::NewFromStream(SkStream*, SkPngChunkReader*)	1	0.01
+Geosa7	libskia.so	SkColorFilter::CreateMatrixFilterRowMajor255(float const*)	1	0.01
+Geosa7	libskia.so	SkColorFilter::CreateModeFilter(unsigned int, SkXfermode::Mode)	1	0.01
+Geosa7	libskia.so	SkColorMatrix::setScale(float, float, float, float)	1	0.01
+Geosa7	libskia.so	SkColorMatrixFilter::CreateLightingFilter(unsigned int, unsigned int)	1	0.01
+Geosa7	libskia.so	SkColorTable::SkColorTable(unsigned int const*, int)	1	0.01
+Geosa7	libskia.so	SkDashPath::FilterDashPath(SkPath*, SkPath const&, SkStrokeRec*, SkRect const*, float const*, int, float, int, float)	1	0.01
+Geosa7	libskia.so	SkDeque::SkDeque(unsigned int, void*, unsigned int, int)	1	0.01
+Geosa7	libskia.so	SkGlyphCache::SkGlyphCache(SkTypeface*, SkDescriptor const*, SkScalerContext*)	1	0.01
+Geosa7	libskia.so	SkInterpretXfermode(SkPaint const&, bool)	1	0.01
+Geosa7	libskia.so	SkLineClipper::IntersectLine(SkPoint const*, SkRect const&, SkPoint*)	1	0.01
+Geosa7	libskia.so	SkMallocPixelRef::NewAllocate(SkImageInfo const&, unsigned int, SkColorTable*)	1	0.01
+Geosa7	libskia.so	SkMemoryStream::duplicate() const	1	0.01
+Geosa7	libskia.so	SkPaint::SkPaint()	1	0.01
+Geosa7	libskia.so	SkPaint::nothingToDraw() const	1	0.01
+Geosa7	libskia.so	SkPaint::setXfermodeMode(SkXfermode::Mode)	1	0.01
+Geosa7	libskia.so	SkPath::addRoundRect(SkRect const&, float, float, SkPath::Direction)	1	0.01
+Geosa7	libskia.so	SkPath::internalGetConvexity() const	1	0.01
+Geosa7	libskia.so	SkPathRef::CreateEmpty()	1	0.01
+Geosa7	libskia.so	SkPathStroker::SkPathStroker(SkPath const&, float, float, SkPaint::Cap, SkPaint::Join, float)	1	0.01
+Geosa7	libskia.so	SkPathStroker::conicTo(SkPoint const&, SkPoint const&, float)	1	0.01
+Geosa7	libskia.so	SkPngCodec::IsPng(char const*, unsigned int)	1	0.01
+Geosa7	libskia.so	SkQuadraticEdge::setQuadratic(SkPoint const*, int)	1	0.01
+Geosa7	libskia.so	SkRRect::setRectXY(SkRect const&, float, float)	1	0.01
+Geosa7	libskia.so	SkRasterClip::SkRasterClip(bool)	1	0.01
+Geosa7	libskia.so	SkSampledCodec::SkSampledCodec(SkCodec*)	1	0.01
+Geosa7	libskia.so	SkScalerContext_FreeType::generateMetrics(SkGlyph*)	1	0.01
+Geosa7	libskia.so	SkScan::AntiFillRect(SkRect const&, SkRasterClip const&, SkBlitter*)	1	0.01
+Geosa7	libskia.so	SkShader::SkShader(SkMatrix const*)	1	0.01
+Geosa7	libskia.so	SkSpriteBlitter::ChooseL32(SkPixmap const&, SkPaint const&, SkSmallAllocator<3u, 1500u>*)	1	0.01
+Geosa7	libskia.so	SkString::SkString()	1	0.01
+Geosa7	libskia.so	SkStroke::setMiterLimit(float)	1	0.01
+Geosa7	libskia.so	SkStrokeRec::SkStrokeRec(SkPaint const&, float)	1	0.01
+Geosa7	libskia.so	SkStrokeRec::getStyle() const	1	0.01
+Geosa7	libskia.so	SkSwizzler::swizzle(void*, unsigned char const*)	1	0.01
+Geosa7	libskia.so	SkTreatAsSprite(SkMatrix const&, SkTSize<int> const&, SkPaint const&)	1	0.01
+Geosa7	libskia.so	SkWebpCodec::onGetPixels(SkImageInfo const&, void*, unsigned int, SkCodec::Options const&, unsigned int*, int*, int*)	1	0.01
+Geosa7	libskia.so	VP8DspInit	1	0.01
+Geosa7	libskia.so	VP8EnterCritical	1	0.01
+Geosa7	libskia.so	VP8GetHeaders	1	0.01
+Geosa7	libskia.so	VP8InitBitReader	1	0.01
+Geosa7	libskia.so	VP8InitClipTables	1	0.01
+Geosa7	libskia.so	VP8InitIoInternal	1	0.01
+Geosa7	libskia.so	VP8LDspInitNEON	1	0.01
+Geosa7	libskia.so	VP8ParseQuant	1	0.01
+Geosa7	libskia.so	VP8ResetProba	1	0.01
+Geosa7	libskia.so	WebPAllocateDecBuffer	1	0.01
+Geosa7	libskia.so	WebPGetFeaturesInternal	1	0.01
+Geosa7	libskia.so	WebPInitCustomIo	1	0.01
+Geosa7	libskia.so	WebPInitDecBufferInternal	1	0.01
+Geosa7	libskia.so	WebPInitSamplers	1	0.01
+Geosa7	libskia.so	WebPInitUpsamplers	1	0.01
+Geosa7	libskia.so	WebPInitUpsamplersNEON	1	0.01
+Geosa7	libskia.so	WebPIoInitFromOptions	1	0.01
+Geosa7	libskia.so	WebPSafeCalloc	1	0.01
+Geosa7	libskia.so	sk_malloc_flags(unsigned int, unsigned int)	1	0.01
+Geosa7	libz.so	inflateInit2_	1	0.01
+Geosa7	libz.so	zcalloc	1	0.01

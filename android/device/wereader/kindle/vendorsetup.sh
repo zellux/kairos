@@ -1,0 +1,2 @@
+add_lunch_combo kindle-eng
+add_lunch_combo kindle-userdebug

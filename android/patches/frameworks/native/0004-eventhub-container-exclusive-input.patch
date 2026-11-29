@@ -1,0 +1,21 @@
+diff --git a/services/inputflinger/EventHub.cpp b/services/inputflinger/EventHub.cpp
+index 2a53dec..f8c4f10 100644
+--- a/services/inputflinger/EventHub.cpp
++++ b/services/inputflinger/EventHub.cpp
+@@ -1076,6 +1076,16 @@ status_t EventHub::openDeviceLocked(const char *devicePath) {
+         return -1;
+     }
+ 
++    // In a container on a non-Android host (see init's /.android_container),
++    // input nodes are shared with the host UI. Take each device exclusively so
++    // no event reaches both; refuse a device we cannot own. The kernel drops
++    // the grab when this fd closes, including when Android stops or crashes.
++    if (access("/.android_container", F_OK) == 0 && ioctl(fd, EVIOCGRAB, 1)) {
++        ALOGE("could not take exclusive ownership of %s, %s\n", devicePath, strerror(errno));
++        close(fd);
++        return -1;
++    }
++
+     InputDeviceIdentifier identifier;
+ 
+     // Get device name.

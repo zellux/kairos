@@ -1,0 +1,59 @@
+From: zellux
+Subject: [PATCH] init: start container services without a SELinux policy
+
+Accept bionic property areas without SELinux labels on the container host,
+skip domain computation, and pass no socket label for unlabeled services.
+Limit container property writes to root/system/shell without a MAC policy.
+Other boots keep their existing SELinux checks.
+---
+diff --git a/init/service.cpp b/init/service.cpp
+--- a/init/service.cpp
++++ b/init/service.cpp
+@@ -346,7 +346,7 @@
+     std::string scon;
+     if (!seclabel_.empty()) {
+         scon = seclabel_;
+-    } else {
++    } else if (!is_android_container() || is_selinux_enabled() > 0) {
+         char* mycon = nullptr;
+         char* fcon = nullptr;
+ 
+@@ -400,7 +400,8 @@
+                                 (si.type == "dgram" ? SOCK_DGRAM :
+                                  SOCK_SEQPACKET)));
+             const char* socketcon =
+-                !si.socketcon.empty() ? si.socketcon.c_str() : scon.c_str();
++                !si.socketcon.empty() ? si.socketcon.c_str() :
++                (scon.empty() ? nullptr : scon.c_str());
+ 
+             int s = create_socket(si.name.c_str(), socket_type, si.perm,
+                                   si.uid, si.gid, socketcon);
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -64,7 +64,11 @@
+ static int property_set_fd = -1;
+ 
+ void property_init() {
+-    if (__system_property_area_init()) {
++    int rc = __system_property_area_init();
++    // Bionic returns -2 when the areas were created successfully but their
++    // SELinux xattrs could not be set. That is expected on this host.
++    bool unlabeled_container = is_android_container() && is_selinux_enabled() <= 0;
++    if (rc != 0 && !(rc == -2 && unlabeled_container)) {
+         ERROR("Failed to initialize property area\n");
+         exit(1);
+     }
+@@ -72,6 +76,12 @@
+ 
+ static int check_mac_perms(const char *name, char *sctx, struct ucred *cr)
+ {
++    // There is no MAC policy on the Kindle host. Keep property/control writes
++    // limited to trusted Android identities during container bring-up.
++    if (is_android_container() && is_selinux_enabled() <= 0) {
++        return cr->uid == AID_ROOT || cr->uid == AID_SYSTEM || cr->uid == AID_SHELL;
++    }
++
+     char *tctx = NULL;
+     int result = 0;
+     property_audit_data audit_data;

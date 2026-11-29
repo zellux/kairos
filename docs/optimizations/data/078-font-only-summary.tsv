@@ -1,0 +1,5 @@
+run	boot_random	fonts_random	rgb565	request_to_app_ready_s	app_launch_to_ready_s	oom_kills	result
+run-0	0	0	0	49.35	26.18	0	FIRST_TURN_PASS
+run-1	0	1	0	48.72	25.88	0	FIRST_TURN_PASS
+run-2	0	0	0	46.37	24.5	0	FIRST_TURN_PASS
+run-3	0	1	0	43.92	21.42	0	FIRST_TURN_PASS

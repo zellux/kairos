@@ -1,0 +1,2 @@
+trial	memory_mb	host_available_kib	requested	container_ready	java_services_ready	controls_ready	app_launch_request	first_driver_frame	app_ready	reading	restoring	stopped	guest_peak_bytes	limit_hits	oom_kills	power_profile	exit_reason	owner_result
+library-0dyLgK	384	479644	338230.42	338233.86	338248.86	338260.49	338264.85	338266.91	338293.50	338294.03	338324.29	338330.02	402653184	4547	0	keep_virtual_awake=1	user-request	Library launch works; initial wait; subsequent experience acceptable

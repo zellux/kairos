@@ -1,0 +1,8 @@
+run	metric	value
+0AD4JB	records_sample	9745
+0AD4JB	records_mmap	1616
+0AD4JB	records_comm	1
+0AD4JB	first_sample_ns	168234755442416
+0AD4JB	last_sample_ns	168245048093440
+0AD4JB	samples_cpu_0	1987
+0AD4JB	samples_cpu_1	7758

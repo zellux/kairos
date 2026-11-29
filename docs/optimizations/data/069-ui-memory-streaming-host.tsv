@@ -1,0 +1,7 @@
+trial	mode	smaps_bytes	mappings_per_snapshot	traced_peak_bytes
+0	baseline	5899188	5003	5795303
+0	candidate	5899188	5003	48655
+1	candidate	5899188	5003	41370
+1	baseline	5899188	5003	5788903
+2	baseline	5899188	5003	5788903
+2	candidate	5899188	5003	41370

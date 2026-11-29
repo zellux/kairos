@@ -1,0 +1,81 @@
+From: Kairos contributors
+Subject: [PATCH] alarm: repair no-driver delivery and handler deadlines
+
+Android N's no-driver fallback dereferences a null PendingIntent for direct
+IAlarmListener alarms, crashing system_server. Reuse tracked delivery and
+reschedule remaining alarms after each handler event. Select one earliest
+wakeup/non-wakeup deadline and translate elapsed realtime to a relative
+handler delay instead of treating it as uptime. Cancel obsolete messages
+when no alarms remain. The native-driver path and host time/wake devices
+are unchanged; the fallback does not wake a suspended Kindle.
+---
+diff --git a/services/core/java/com/android/server/AlarmManagerService.java b/services/core/java/com/android/server/AlarmManagerService.java
+--- a/services/core/java/com/android/server/AlarmManagerService.java
++++ b/services/core/java/com/android/server/AlarmManagerService.java
+@@ -1840,6 +1840,28 @@
+     }
+ 
+     void rescheduleKernelAlarmsLocked() {
++        if (mNativeData == 0) {
++            // Handler messages use uptime, while alarm batches use elapsed
++            // realtime. Use a relative delay, including after host suspend.
++            mHandler.removeMessages(AlarmHandler.ALARM_EVENT);
++            final Batch firstWakeup = findFirstWakeupBatchLocked();
++            final Batch first = mAlarmBatches.isEmpty() ? null : mAlarmBatches.get(0);
++            mNextWakeup = firstWakeup == null ? 0 : firstWakeup.start;
++            mNextNonWakeup = first == null || first == firstWakeup ? 0 : first.start;
++            if (!mPendingNonWakeupAlarms.isEmpty() && (mNextNonWakeup == 0
++                    || mNextNonWakeupDeliveryTime < mNextNonWakeup)) {
++                mNextNonWakeup = mNextNonWakeupDeliveryTime;
++            }
++            long next = first == null ? 0 : first.start;
++            if (mNextNonWakeup != 0 && (next == 0 || mNextNonWakeup < next)) {
++                next = mNextNonWakeup;
++            }
++            if (next != 0) {
++                mHandler.sendEmptyMessageDelayed(AlarmHandler.ALARM_EVENT,
++                        Math.max(0, next - SystemClock.elapsedRealtime()));
++            }
++            return;
++        }
+         // Schedule the next upcoming wakeup alarm.  If there is a deliverable batch
+         // prior to that which contains no wakeups, we schedule that as well.
+         long nextNonWakeup = 0;
+@@ -2048,12 +2070,6 @@
+             }
+             
+             set(mNativeData, type, alarmSeconds, alarmNanoseconds);
+-        } else {
+-            Message msg = Message.obtain();
+-            msg.what = ALARM_EVENT;
+-            
+-            mHandler.removeMessages(ALARM_EVENT);
+-            mHandler.sendMessageAtTime(msg, when);
+         }
+     }
+ 
+@@ -2615,21 +2631,10 @@
+                         final long nowRTC = System.currentTimeMillis();
+                         final long nowELAPSED = SystemClock.elapsedRealtime();
+                         triggerAlarmsLocked(triggerList, nowELAPSED, nowRTC);
++                        rescheduleKernelAlarmsLocked();
+                         updateNextAlarmClockLocked();
+-                    }
+-
+-                    // now trigger the alarms without the lock held
+-                    for (int i=0; i<triggerList.size(); i++) {
+-                        Alarm alarm = triggerList.get(i);
+-                        try {
+-                            alarm.operation.send();
+-                        } catch (PendingIntent.CanceledException e) {
+-                            if (alarm.repeatInterval > 0) {
+-                                // This IntentSender is no longer valid, but this
+-                                // is a repeating alarm, so toss the hoser.
+-                                removeImpl(alarm.operation);
+-                            }
+-                        }
++                        // Support direct listeners and normal completion accounting.
++                        deliverAlarmsLocked(triggerList, nowELAPSED);
+                     }
+                     break;
+                 }

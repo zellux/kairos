@@ -1,0 +1,4 @@
+# Unified-diff blank context lines contain a required space.
+*.patch -whitespace
+# Preserve PDF cross-reference records and byte offsets as binary fixtures.
+android/tests/fixtures/*.pdf binary

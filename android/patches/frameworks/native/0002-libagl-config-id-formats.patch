@@ -1,0 +1,46 @@
+diff --git a/opengl/libagl/egl.cpp b/opengl/libagl/egl.cpp
+--- a/opengl/libagl/egl.cpp
++++ b/opengl/libagl/egl.cpp
+@@ -1085,6 +1085,8 @@
+ static status_t getConfigFormatInfo(EGLint configID,
+         int32_t& pixelFormat, int32_t& depthFormat)
+ {
++    // EGL_CONFIG_ID values are not the indices in gConfigs. Match the
++    // published IDs: RGBX=6/7, RGBA=2/3, A8=4/5.
+     switch(configID) {
+     case 0:
+         pixelFormat = GGL_PIXEL_FORMAT_RGB_565;
+@@ -1094,27 +1096,27 @@
+         pixelFormat = GGL_PIXEL_FORMAT_RGB_565;
+         depthFormat = GGL_PIXEL_FORMAT_Z_16;
+         break;
+-    case 2:
++    case 6:
+         pixelFormat = GGL_PIXEL_FORMAT_RGBX_8888;
+         depthFormat = 0;
+         break;
+-    case 3:
++    case 7:
+         pixelFormat = GGL_PIXEL_FORMAT_RGBX_8888;
+         depthFormat = GGL_PIXEL_FORMAT_Z_16;
+         break;
+-    case 4:
++    case 2:
+         pixelFormat = GGL_PIXEL_FORMAT_RGBA_8888;
+         depthFormat = 0;
+         break;
+-    case 5:
++    case 3:
+         pixelFormat = GGL_PIXEL_FORMAT_RGBA_8888;
+         depthFormat = GGL_PIXEL_FORMAT_Z_16;
+         break;
+-    case 6:
++    case 4:
+         pixelFormat = GGL_PIXEL_FORMAT_A_8;
+         depthFormat = 0;
+         break;
+-    case 7:
++    case 5:
+         pixelFormat = GGL_PIXEL_FORMAT_A_8;
+         depthFormat = GGL_PIXEL_FORMAT_Z_16;
+         break;

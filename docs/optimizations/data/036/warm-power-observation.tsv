@@ -1,0 +1,18 @@
+335061.33	active display= headless=1 idle=1 sleep=0 controls= frames=0 menu= panel= input= force=
+335082.40	active display= headless=1 idle=1 sleep=0 controls= frames=0 menu= panel= input=active force=
+335083.73	active display= headless=1 idle=1 sleep=0 controls=awake frames=0 menu=0 panel=0 input=active force=
+335091.28	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=1 menu=0 panel=0 input=active force=
+335114.60	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=2 menu=0 panel=0 input=active force=
+335118.41	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=3 menu=0 panel=0 input=active force=
+335124.80	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=4 menu=0 panel=0 input=active force=
+335146.54	screenSaver display=0 headless=0 idle=0 sleep=0 controls=awake frames=4 menu=0 panel=1 input=blocked force=
+335148.64	screenSaver display=0 headless=1 idle=1 sleep=0 controls=awake frames=4 menu=0 panel=1 input=blocked force=
+335150.83	active display=0 headless=1 idle=1 sleep=0 controls=awake frames=4 menu=0 panel=1 input=blocked force=
+335152.23	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=5 menu=0 panel=0 input=active force=0
+335161.05	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=7 menu=0 panel=0 input=active force=0
+335162.41	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=9 menu=0 panel=0 input=active force=0
+335163.68	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=10 menu=0 panel=0 input=active force=0
+335164.96	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=11 menu=0 panel=0 input=active force=0
+335166.21	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=11 menu=1 panel=0 input=active force=0
+335167.54	active display=1 headless=0 idle=0 sleep=0 controls=awake frames=13 menu=1 panel=0 input=active force=0
+335171.55	active unavailable

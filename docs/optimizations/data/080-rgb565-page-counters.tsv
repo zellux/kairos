@@ -1,0 +1,9 @@
+run	rgb565	turn	point	uptime_s	main_majfault	main_utime	main_stime	app_read_bytes	limit_hits
+run-0	0	first-forward	before	86060.01	22871	518	212	194236416	17658
+run-0	0	first-forward	after	86068.87	26083	565	247	223027200	18597
+run-0	0	first-back	before	86074.96	26304	565	250	224190464	18690
+run-0	0	first-back	after	86082.82	27764	588	268	235491328	18878
+run-1	1	first-forward	before	86153.29	21525	505	243	185950208	16138
+run-1	1	first-forward	after	86161.39	23127	545	269	202166272	16592
+run-1	1	first-back	before	86168.23	23331	547	271	203513856	16727
+run-1	1	first-back	after	86176.05	24771	567	288	213807104	16932

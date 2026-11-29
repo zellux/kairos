@@ -1,0 +1,4 @@
+master	framework	trial	memory_mb	app_component	app_displayed_total_s	app_test_done_since_framework_begin_s	memory_peak_bytes	memory_failcnt_final	oom_kills	forward_inject_ms	back_inject_ms	page_cycle	known_reference_match	comment_injected	cleanup
+BvDiXm	UZXkYD	Uu4bJE	384	WeReadFragmentActivity	13.621	101.56	402653184	30784	0	30.408	109.736	failed_restore_check	NA	false	passed
+1DEQyl	TIA8rW	fmxlEI	384	ReaderFragmentActivity	14.793	104.90	402657280	6770	0	21.427	23.078	passed	false	false	passed
+QpZjyj	iYvmGv	ueK3QP	384	ReaderFragmentActivity	24.033	107.90	402722816	18333	0	18.455	17.832	passed	false	false	passed

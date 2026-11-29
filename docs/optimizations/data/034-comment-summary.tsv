@@ -1,0 +1,11 @@
+run	mode	budget_mib	reference_version	interaction	comparison_valid	window_s	post_samples	main_majfault	proc_majfault	read_bytes	main_cpu_ticks	limit_hit_delta	d_snapshots	max_app_swap_kib	max_cgroup_swap_bytes
+YXtPev	0	384	legacy_v0	cold	0	27.63	26	8176	9238	150159360	122	0	6	0	0
+pFcrQ3	0	384	legacy_v0	cold	0	26.67	26	8369	9307	149839872	128	2002	5	0	0
+EbWwOf	0	384	avatar_refresh_v1	cold	1	26.63	26	6959	7573	87527424	103	1426	3	0	0
+EbWwOf	0	384	avatar_refresh_v1	warm	1	26.65	26	4800	5163	26931200	46	65	1	0	0
+TZ2B6Z	1	384	avatar_refresh_v1	cold	1	26.62	26	7987	8859	24109056	94	506	2	0	0
+TZ2B6Z	1	384	avatar_refresh_v1	warm	1	26.64	26	5008	5439	5550080	39	0	1	0	0
+deg9AB	0	384	avatar_refresh_v1	cold	1	26.66	26	7453	8353	115277824	119	3631	4	0	0
+deg9AB	0	384	avatar_refresh_v1	warm	1	26.65	26	4925	5434	33427456	50	892	1	0	0
+Yibtrq	1	384	avatar_refresh_v1	cold	1	26.61	26	7572	8147	19267584	91	0	3	0	0
+Yibtrq	1	384	avatar_refresh_v1	warm	1	26.59	26	4851	5242	4612096	41	0	2	0	0

@@ -1,0 +1,21 @@
+diff --git a/cmds/installd/commands.cpp b/cmds/installd/commands.cpp
+--- a/cmds/installd/commands.cpp
++++ b/cmds/installd/commands.cpp
+@@ -40,6 +40,7 @@
+ #include <logwrap/logwrap.h>
+ #include <private/android_filesystem_config.h>
+ #include <selinux/android.h>
++#include <selinux/selinux.h>
+ #include <system/thread_defs.h>
+ 
+ #include <globals.h>
+@@ -105,6 +106,9 @@
+  * significant time by avoiding no-op traversals of large filesystem trees.
+  */
+ static int restorecon_app_data_lazy(const std::string& path, const char* seinfo, uid_t uid) {
++    // An unlabelled container host cannot supply security.selinux xattrs.
++    // Ownership and mode checks in prepare_app_dir still apply.
++    if (access("/.android_container", F_OK) == 0 && is_selinux_enabled() == 0) return 0;
+     int res = 0;
+     char* before = nullptr;
+     char* after = nullptr;

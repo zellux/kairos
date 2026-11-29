@@ -1,0 +1,13 @@
+session	phase	uptime_s
+Quapoz	requested	78033.33
+Quapoz	native.startup.visible	78034.87
+Quapoz	java.services.ready	78048.14
+Quapoz	native.progress.prepare	78048.92
+Quapoz	controls.ready	78061.14
+Quapoz	native.foreground.prepared	78063.97
+Quapoz	native.startup.retained	78064.27
+Quapoz	native.foreground.accepted	78064.32
+Quapoz	app.launch	78065.16
+Quapoz	foreground.active	78067.67
+Quapoz	app.ready	78068.73
+Quapoz	reading	78069.68

@@ -1,0 +1,60 @@
+From: Kindle Android container
+Subject: [PATCH] netd: mainline UID range ABI in Kindle containers
+
+The 5.15 Kindle kernel implements FRA_UID_RANGE, not Android N kernel
+START/END extensions. Preserve ordinary Android behavior outside the
+explicit container marker. Network namespace isolation is still mandatory.
+
+--- a/server/RouteController.cpp
++++ b/server/RouteController.cpp
+@@ -22,6 +22,7 @@
+ #include <linux/fib_rules.h>
+ #include <net/if.h>
+ #include <sys/stat.h>
++#include <unistd.h>
+ 
+ #include <private/android_filesystem_config.h>
+ 
+@@ -119,6 +120,15 @@
+ rtattr FRATTR_FWMASK    = { U16_RTA_LENGTH(sizeof(uint32_t)), FRA_FWMASK };
+ rtattr FRATTR_UID_START = { U16_RTA_LENGTH(sizeof(uid_t)),    FRA_UID_START };
+ rtattr FRATTR_UID_END   = { U16_RTA_LENGTH(sizeof(uid_t)),    FRA_UID_END };
++
++// Mainline Linux 4.10+ uses one UID range attribute (20), rather than
++// Android's old, non-upstream START/END attributes (18/19). Keep the
++// original ABI outside the Kindle container; do not edit generated UAPI.
++struct MainlineUidRange {
++    uint32_t start;
++    uint32_t end;
++};
++rtattr FRATTR_UID_RANGE_MAINLINE = { U16_RTA_LENGTH(sizeof(MainlineUidRange)), 20 };
+ 
+ rtattr RTATTR_TABLE     = { U16_RTA_LENGTH(sizeof(uint32_t)), RTA_TABLE };
+ rtattr RTATTR_OIF       = { U16_RTA_LENGTH(sizeof(uint32_t)), RTA_OIF };
+@@ -290,6 +300,9 @@
+     }
+ 
+     bool isUidRule = (uidStart != INVALID_UID);
++    const bool isMainlineUidRule = isUidRule && access("/.android_container", F_OK) == 0;
++    const bool isLegacyUidRule = isUidRule && !isMainlineUidRule;
++    MainlineUidRange uidRange = { uidStart, uidEnd };
+ 
+     // Assemble a rule request and put it in an array of iovec structures.
+     fib_rule_hdr rule = {
+@@ -320,10 +333,12 @@
+         { &fwmark,           mask ? sizeof(fwmark) : 0 },
+         { &FRATTR_FWMASK,    mask ? sizeof(FRATTR_FWMASK) : 0 },
+         { &mask,             mask ? sizeof(mask) : 0 },
+-        { &FRATTR_UID_START, isUidRule ? sizeof(FRATTR_UID_START) : 0 },
+-        { &uidStart,         isUidRule ? sizeof(uidStart) : 0 },
+-        { &FRATTR_UID_END,   isUidRule ? sizeof(FRATTR_UID_END) : 0 },
+-        { &uidEnd,           isUidRule ? sizeof(uidEnd) : 0 },
++        { &FRATTR_UID_RANGE_MAINLINE, isMainlineUidRule ? sizeof(FRATTR_UID_RANGE_MAINLINE) : 0 },
++        { &uidRange,         isMainlineUidRule ? sizeof(uidRange) : 0 },
++        { &FRATTR_UID_START, isLegacyUidRule ? sizeof(FRATTR_UID_START) : 0 },
++        { &uidStart,         isLegacyUidRule ? sizeof(uidStart) : 0 },
++        { &FRATTR_UID_END,   isLegacyUidRule ? sizeof(FRATTR_UID_END) : 0 },
++        { &uidEnd,           isLegacyUidRule ? sizeof(uidEnd) : 0 },
+         { &fraIifName,       iif != IIF_NONE ? sizeof(fraIifName) : 0 },
+         { iifName,           iifLength },
+         { PADDING_BUFFER,    iifPadding },

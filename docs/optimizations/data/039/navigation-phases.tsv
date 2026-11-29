@@ -1,0 +1,10 @@
+session	phase	monotonic_s	interpretation
+QLgbeh	app1.request	348015.09	virtual selection
+QLgbeh	opening.capture-done	348019.24	image already shows selected app splash
+QLgbeh	app1.capture-done	348038.10	reader page visually verified
+QLgbeh	return.request	348122.43	verified menu return to apps selection
+QLgbeh	return.capture-done	348127.26	returned list exactly matches initial raster
+QLgbeh	app2.request	348127.27	second virtual selection
+QLgbeh	repeat-opening.capture-done	348130.94	Opening message visible in private image
+QLgbeh	app2.capture-done	348144.96	reader page visible after deliberate 12 s observation wait
+QLgbeh	exit.request	348178.87	verified menu exit selection

@@ -1,0 +1,109 @@
+diff --git a/services/core/java/com/android/server/input/InputManagerService.java b/services/core/java/com/android/server/input/InputManagerService.java
+--- a/services/core/java/com/android/server/input/InputManagerService.java
++++ b/services/core/java/com/android/server/input/InputManagerService.java
+@@ -72,6 +72,8 @@
+ import android.os.Message;
+ import android.os.MessageQueue;
+ import android.os.Process;
++import android.os.Parcel;
++import android.os.SystemProperties;
+ import android.os.RemoteException;
+ import android.os.ResultReceiver;
+ import android.os.ShellCommand;
+@@ -184,6 +186,8 @@
+     final Object mInputFilterLock = new Object();
+     IInputFilter mInputFilter; // guarded by mInputFilterLock
+     InputFilterHost mInputFilterHost; // guarded by mInputFilterLock
++    IInputFilter mReaderInputFilter; // guarded by mInputFilterLock
++    IBinder.DeathRecipient mReaderInputFilterDeath; // guarded by mInputFilterLock
+ 
+     private static native long nativeInit(InputManagerService service,
+             Context context, MessageQueue messageQueue);
+@@ -532,6 +536,59 @@
+         nativeUnregisterInputChannel(mPtr, inputChannel);
+     }
+ 
++    // Private container protocol, deliberately outside the boot-class AIDL.
++    // This preserves the existing framework/boot.oat and application AOT pair.
++    // The caller is the separate root reader-controls process, never WeRead.
++    @Override
++    public boolean onTransact(int code, Parcel data, Parcel reply, int flags)
++            throws RemoteException {
++        if (code == 20001) {
++            data.enforceInterface("android.hardware.input.IInputManager");
++            if (Binder.getCallingUid() != 0 || !new File("/.android_container").isFile()
++                    || !"1".equals(SystemProperties.get("sys.kindle.reader_managed"))) {
++                throw new SecurityException("Reader input filter requires managed container root");
++            }
++            final IInputFilter filter = IInputFilter.Stub.asInterface(data.readStrongBinder());
++            final boolean installed;
++            synchronized (mInputFilterLock) {
++                if (filter == null) {
++                    if (mReaderInputFilter != null && mInputFilter == mReaderInputFilter) {
++                        setInputFilter(null);
++                    }
++                    installed = true;
++                } else if (mInputFilter != null && mInputFilter != mReaderInputFilter) {
++                    // Never displace an accessibility or other unrelated filter.
++                    installed = false;
++                } else if (mReaderInputFilter != null
++                        && mReaderInputFilter.asBinder() == filter.asBinder()) {
++                    installed = true;
++                } else {
++                    setInputFilter(filter);
++                    mReaderInputFilter = filter;
++                    mReaderInputFilterDeath = new IBinder.DeathRecipient() {
++                        @Override public void binderDied() {
++                            synchronized (mInputFilterLock) {
++                                if (mInputFilter == filter) setInputFilter(null);
++                            }
++                        }
++                    };
++                    boolean linked = true;
++                    try {
++                        filter.asBinder().linkToDeath(mReaderInputFilterDeath, 0);
++                    } catch (RemoteException dead) {
++                        setInputFilter(null);
++                        linked = false;
++                    }
++                    installed = linked;
++                }
++            }
++            reply.writeNoException();
++            reply.writeInt(installed ? 1 : 0);
++            return true;
++        }
++        return super.onTransact(code, data, reply, flags);
++    }
++
+     /**
+      * Sets an input filter that will receive all input events before they are dispatched.
+      * The input filter may then reinterpret input events or inject new ones.
+@@ -548,6 +605,16 @@
+             final IInputFilter oldFilter = mInputFilter;
+             if (oldFilter == filter) {
+                 return; // nothing to do
++            }
++
++            if (mReaderInputFilter != null) {
++                try {
++                    mReaderInputFilter.asBinder().unlinkToDeath(mReaderInputFilterDeath, 0);
++                } catch (java.util.NoSuchElementException notLinked) {
++                    // linkToDeath may have failed because the caller already died.
++                }
++                mReaderInputFilter = null;
++                mReaderInputFilterDeath = null;
+             }
+ 
+             if (oldFilter != null) {
+@@ -1721,6 +1788,10 @@
+         }
+ 
+         pw.println("INPUT MANAGER (dumpsys input)\n");
++        synchronized (mInputFilterLock) {
++            pw.println("  ReaderInputFilterInstalled: "
++                    + (mReaderInputFilter != null && mInputFilter == mReaderInputFilter));
++        }
+         String dumpStr = nativeDump(mPtr);
+         if (dumpStr != null) {
+             pw.println(dumpStr);
