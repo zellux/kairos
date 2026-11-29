@@ -1,47 +1,30 @@
-# WeRead on Kindle
+# Kairos
 
-Run the original WeRead e-ink Android app on a jailbroken Kindle Colorsoft using a private Android 7.1.2 container. Open **Kairos** in Kindle Library, choose WeRead or another installed app, and use the pull-down menu to switch apps or exit. KOReader is not a dependency.
+Kairos runs Android reading apps, including the original WeRead e-ink app, on a jailbroken Kindle Colorsoft. Open Kairos from Kindle Library and swipe down from the top edge to switch apps or return to Kindle. KOReader is optional. **Version 0.1 · in development**
 
-## Status (2026-10-29)
+## Design and limits
 
-Real-device trials have verified the container, Binder, memfd, software GLES/SurfaceFlinger, e-ink output, private FUSE storage, isolated networking and certificate-verified HTTPS. The original signed WeRead e-ink 2.1.2 APK is installed; QR login, retained login, bookshelf and reading pages work. Earlier bounded foreground sessions verified exclusive touch and a responsive native Kindle home after restoration. The owner found partial refresh smoother and the text clear.
+Kairos runs apps in one shared Android 7.1.2 container on the Kindle kernel. It keeps app data in a separate disk image, renders on the CPU, and uses partial e-ink refresh. The Kindle handles the power button, and Kairos restores Kindle Home on exit.
 
-The standalone owner, full-size reader, real pull-down menu/continue/return and restored native-home interaction pass device checks. The accepted short sleep/wake profile returns directly to the reader without the earlier native-home/black transition; normal page turns and exit were confirmed afterwards. Headless startup, cancellation, independent watchdog recovery, real filter death and physical touch gating also pass.
+Apps need to work on Android 7.1 and ARMv7 with software graphics. WeRead reading and short sleep/wake passed physical testing. Orion Viewer passed virtual display and input tests. Long sessions, deep sleep, and battery impact remain unmeasured. [Compatibility](docs/app-compatibility/README.md)
 
-The Library entry is installed and real launch/reading/return now pass. The owner reports an initial wait followed by an acceptable reading experience. The observed host request-to-content time was 63.08 seconds. Native caller descriptors and directory-mask differences are handled at the container boundary. Long reading, kernel suspend/hibernation and battery behavior remain unmeasured. See [session evidence](docs/reader-session.md), [gesture checks](docs/reader-gestures.md) and the [acceptance ledger](docs/reader-acceptance.tsv).
-
-The multi-app launcher and manager is **Kairos**, an unreleased **0.1 development build**. Git commits and artifact checksums identify builds; routine changes do not increment the public version. It lists installed apps with version/recent-launch details and shares one Android session when switching apps. Manage apps provides a USB APK inbox, inspected Android-confirmed installation/update, per-app code/data/cache measurements, available storage and Android-confirmed uninstall. Actual virtual install/cancel/update/private-data retention/downgrade/uninstall, numeric storage/raster checks, recent-use process persistence, 16-entry recycling/trim and cleanup passed; physical management acceptance remains separate. The selected slate-and-gold threshold identity is installed. Normal sessions require at least 384 MiB plus the unchanged native reserve. Repeated reader rendering still has visible delay. The standalone WeRead Library shortcut was removed; WeRead and its private data remain inside Kairos. See the [manager guide](docs/app-management/user-guide.md), [validation record](docs/optimizations/049-kairos-app-manager.md) and [Kairos development history](docs/kairos-launcher.md).
+**Device resources.** Sessions need at least 448 MiB of available RAM, including a 64 MiB Kindle reserve. The build creates a 512 MiB system image and a 256 MiB data image. The test installation grew the data image to 1 GiB, for 1.5 GiB of image capacity before archives and backups. Growing the data image requires 1.5 GiB of free Kindle storage for staging and backup. Runtime updates also stage a copy of the system image. Apps and downloads use space inside the data image. [Memory budget](docs/optimizations/040-reader-memory-guard.md) · [Images and updates](android/README.md#build-and-package) · [Storage guide](docs/app-management/user-guide.md#check-space-and-remove-an-app)
 
 ## Performance
 
-Each optimization has a separate English record with changes, conditions, measurements and adoption/rollback decisions in [the optimization archive](docs/optimizations/README.md). Measurements use different cohorts; consult each record before comparing numbers.
+An early WeRead launch still had no first frame at the **three-minute timeout**. Later, reclaiming the Android launcher earlier cut one test cohort’s WeRead first-content times from **119.21 to 43.45–48.86 seconds** after the app launch request. [Early baseline](docs/optimizations/008-memory-budget.md) · [Launcher reclaim](docs/optimizations/019-early-home-reclaim.md)
 
-- Accepted hot-profile AOT: at 384 MiB, application content-window time fell from 43.432 s with the original speed AOT to 20.061 / 18.968 / 18.557 s, with identical reader frames and no OOM kills ([OPT-026](docs/optimizations/026-profile-guided-aot.md)).
-- Current OAT mapping advice: two complete off/on pairs reduced median cold task reads from 96.71 to 20.68 MiB and content-window time from 13.836 to 11.285 s ([OPT-034](docs/optimizations/034-oat-mapping-readahead.md)). These times exclude Android boot and physical panel completion.
-- Kairos avoids three redundant queries/row rebuilds over three ordinary returns while its process survives ([OPT-041](docs/optimizations/041-kairos-catalog-reuse.md)). RGB565 halves home/menu backing capacity, saving 12.344 MiB for the three measured producer buffers; whole-runtime peak remains unchanged ([OPT-043](docs/optimizations/043-kairos-opaque-buffers.md)).
-- Long reading, comments and menu interactions still need broader coverage. A received input event is not proof that a comment panel has finished loading.
+[Over 80 documented experiments](docs/optimizations/README.md) cover startup, compilation, disk I/O, and graphics memory. Selected Colorsoft results:
 
-## Development and use
+- In the final same-build comparison, **Kairos reached launcher readiness 26% sooner**, from 30.65 to 22.63 seconds after the host start request. [Startup comparison](docs/optimizations/081-combined-startup.md)
+- Removing unused Android apps reduced **system staging size from 356 to 306 MB**. Profile-guided compilation shrank WeRead’s compiled code from **162.3 to 78.8 MiB** and cut its first-content time from 43.43 to 18.56–20.06 seconds in the 384 MiB tests. [System trimming](docs/optimizations/003-trim-system.md) · [WeRead benchmark](docs/optimizations/026-profile-guided-aot.md)
+- Scoped read-ahead tuning reduced median **WeRead task reads on first comment open from 96.71 to 20.68 MiB** in two paired trials. [I/O measurements](docs/optimizations/034-oat-mapping-readahead.md)
+- RGB565 halved backing capacity for the measured buffers, saving **12.34 MiB for Kairos home and menu** and **8.23 MiB for two WeRead reader buffers** in separate tests. [Kairos buffers](docs/optimizations/043-kairos-opaque-buffers.md) · [WeRead buffers](docs/optimizations/080-reader-opaque-rgb565.md)
 
-- [Kairos launcher, shared-session use and candidate status](docs/kairos-launcher.md)
-- [Per-app compatibility, including installed Orion Viewer](docs/app-compatibility/README.md)
-- [Launch, return, installation and removal](docs/launch-and-return.md)
-- [Production session, recovery and acceptance status](docs/reader-session.md)
-- [Android build and diagnostic commands](android/README.md) (historical development notes)
-- [Reproducible reading benchmarks](docs/performance-bench.md)
-- [Optimization archive](docs/optimizations/README.md)
-- [Device capabilities and earlier experiments](poc/README.md)
-- [Repository scope and retired native route](docs/repository-scope.md)
+## Test screenshots
 
-## Repository layout
+<img src="docs/screenshots/kairos-launcher.png" alt="Kairos launcher listing WeRead and Orion Viewer" width="230"> <img src="docs/screenshots/orion-test-pdf.png" alt="Orion Viewer rendering page one of the synthetic Kairos test PDF" width="230">
 
-- `android/device/`: Android product, graphics/input/container integration and Kairos application sources.
-- `android/patches/`: AOSP patches needed to run the Android environment on this Kindle.
-- `android/kindle/`: host launch, display/input ownership, power, recovery and diagnostic scripts.
-- `android/tests/`: isolated contracts and disposable virtual-device UI fixtures.
-- `docs/`: current usage, compatibility, architecture and per-change evidence.
-- `poc/`: historical Android Binder/device bring-up evidence.
+Virtual captures from Kindle tests showing the launcher and a synthetic PDF in Orion Viewer.
 
-The separate native WeRead protocol/client port was retired and removed. Android C/C++ adaptation and native Kindle lifecycle integration are still part of the supported Android route. Historical development notes do not define the current build or installation workflow.
-
-Runtime updates preserve data.img, the signed APK, login and cached books. Commit each verified logical change separately. New code, documentation, measurements and commit messages use English; private screenshots and user content remain outside Git.
+[Build](android/README.md) · [Install](docs/launch-and-return.md) · [Manage apps](docs/app-management/user-guide.md)
