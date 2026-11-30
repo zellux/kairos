@@ -23,8 +23,8 @@ An early WeRead launch still had no first frame at the **three-minute timeout**.
 
 ## Test screenshots
 
-<img src="docs/screenshots/kairos-launcher.png" alt="Kairos launcher listing WeRead and Orion Viewer" width="230"> <img src="docs/screenshots/orion-test-pdf.png" alt="Orion Viewer rendering page one of the synthetic Kairos test PDF" width="230">
+<img src="docs/screenshots/kairos-launcher.png" alt="Kairos launcher listing WeRead and Orion Viewer" width="210"> <img src="docs/screenshots/weread-startup.png" alt="WeRead e-ink startup screen on Kindle" width="210"> <img src="docs/screenshots/orion-test-pdf.png" alt="Orion Viewer rendering page one of the synthetic Kairos test PDF" width="210">
 
-Virtual captures from Kindle tests showing the launcher and a synthetic PDF in Orion Viewer.
+Virtual captures from Kindle tests showing the launcher, WeRead starting up, and a synthetic PDF in Orion Viewer.
 
 [Build](android/README.md) · [Install](docs/launch-and-return.md) · [Manage apps](docs/app-management/user-guide.md)
