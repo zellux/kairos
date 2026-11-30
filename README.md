@@ -27,4 +27,4 @@ An early WeRead launch still had no first frame at the **three-minute timeout**.
 
 Virtual captures from Kindle tests showing the launcher, WeRead starting up, and a synthetic PDF in Orion Viewer.
 
-[Build](android/README.md) · [Install](docs/launch-and-return.md) · [Manage apps](docs/app-management/user-guide.md)
+[Prebuilt install & tested scope](docs/prebuilt-install.md) · [Build from source](android/README.md) · [Launch & return](docs/launch-and-return.md) · [Manage apps](docs/app-management/user-guide.md)
