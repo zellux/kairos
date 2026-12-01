@@ -57,4 +57,16 @@ ANDROID_HOST_MEMTOTAL_KIB=485604 android_reader_memory_budget 208904 auto
 if ANDROID_HOST_MEMTOTAL_KIB=485604 android_reader_memory_budget 180000 auto; then
     echo 'FAIL: low-RAM reader below 160 MiB accepted'; exit 1
 fi
+ANDROID_HOST_MEMTOTAL_KIB=485604 android_memory_budget --boot 327680 auto
+[ "$budget_mb" = 288 ] && [ "$memsw_limit" = 335544320 ]
+ANDROID_HOST_MEMTOTAL_KIB=485604 android_memory_budget --boot 360448 auto
+[ "$budget_mb" = 320 ]
+ANDROID_HOST_MEMTOTAL_KIB=485604 android_memory_budget --boot 327679 auto
+[ "$budget_mb" = 256 ]
+T2=$(mktemp)
+printf 'MemTotal: 485604 kB\nMemAvailable: 275772 kB\nSwapFree: 92492 kB\n' >"$T2"
+[ "$(android_memory_lowram_headroom "$T2")" = 337433 ]
+printf 'MemTotal: 485604 kB\n' >"$T2"
+if android_memory_lowram_headroom "$T2" >/dev/null; then echo 'FAIL: missing MemAvailable accepted'; exit 1; fi
+rm -f "$T2"
 echo 'PASS: low-RAM 512 MiB profile enforces 32 MiB reserve and 160 MiB reader minimum'

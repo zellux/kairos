@@ -64,11 +64,12 @@ lipc-set-prop com.lab126.powerd preventScreenSaver 1
 host_overcommit_apply "$FRAMEWORK"
 host_kindle_ui_stop "$FRAMEWORK"
 if host_kindle_ui_stopped "$FRAMEWORK"; then
-    # Re-admit with the memory the native UI released, never below the
-    # budget already admitted. The host reserve is unchanged.
+    # Re-admit with the memory the native UI released (plus two thirds
+    # of free zram), never below the budget already admitted. The host reserve is
+    # unchanged.
     admitted_mb=$budget_mb
     admitted_available=$available
-    available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+    available=$(android_memory_lowram_headroom)
     if ! android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" 2>/dev/null ||
             [ "$budget_mb" -lt "$admitted_mb" ]; then
         available=$admitted_available

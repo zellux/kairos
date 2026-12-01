@@ -25,7 +25,9 @@ android_memory_budget() {
             auto)
                 budget_mb=128
                 if [ "$budget_mode" = --boot ]; then
-                    if [ "$budget_available" -ge 294912 ]; then budget_mb=256
+                    if [ "$budget_available" -ge 360448 ]; then budget_mb=320
+                    elif [ "$budget_available" -ge 327680 ]; then budget_mb=288
+                    elif [ "$budget_available" -ge 294912 ]; then budget_mb=256
                     elif [ "$budget_available" -ge 262144 ]; then budget_mb=224
                     elif [ "$budget_available" -ge 229376 ]; then budget_mb=192
                     elif [ "$budget_available" -ge 196608 ]; then budget_mb=160
@@ -77,6 +79,13 @@ android_reader_memory_budget() {
             return 1
         }
     fi
+}
+
+# Low-RAM headroom once the native UI is stopped: MemAvailable plus two thirds
+# of free swap. zram keeps compressed pages in RAM (typically about 3:1), so
+# swapping out a page frees roughly two thirds of it.
+android_memory_lowram_headroom() {
+    awk '/^MemAvailable:/ {a=$2} /^SwapFree:/ {s=$2} END {if (a == "") exit 1; print a + int(s * 2 / 3)}' "${1:-/proc/meminfo}"
 }
 
 android_memory_oom_free() {
