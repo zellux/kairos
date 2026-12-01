@@ -114,7 +114,7 @@ reader_return_home() {
     # Returning while asleep must not wake the device or replace its screensaver.
     [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
     if [ "$reader_home_restarted" = 1 ]; then
-        reader_home_tries=30
+        reader_home_tries=45
         while :; do
             [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
             if [ "$(busybox timeout 5 lipc-get-prop com.lab126.kaf frameworkStarted 2>/dev/null)" = 1 ] &&
