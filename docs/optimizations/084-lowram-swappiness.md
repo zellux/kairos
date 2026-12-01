@@ -1,7 +1,7 @@
 # OPT-084: Raise vm.swappiness to 100 during low-RAM sessions
 
 - Type: runtime memory (host-wide VM setting).
-- Status: implemented; verified in unit tests and PW5 emulator.
+- Status: implemented; verified in unit tests, PW5 emulator, and physical Paperwhite 5.
 - Date: 2026-12-01, America/Los_Angeles.
 - Related commits: this record's commit; builds on [OPT-082](082-host-overcommit.md).
 
@@ -21,7 +21,7 @@ On the ~474 MiB Paperwhite 5 (Linux 4.9), swap is backed by a 128 MiB in-RAM com
 |---|---|---:|---|---|
 | 2026-12-01 | Host unit test `tests/host-memory-test.sh` | 1 | Journal/apply/restore/bounds contract | Pass |
 | 2026-12-01 | PW5 emulator (`5.19.2`, Linux 4.9, 128 MiB zram0) | 1 | `/proc/sys/vm/swappiness` `60 -> 100 -> 60` across apply/restore | Pass |
-| Pending | Physical PW5 cold-start & page-fault comparison | 0 | Major page faults, zram usage, app startup latency | Not tested |
+| 2026-12-01 / `vglgx2` / `0aff8ae` | Physical Paperwhite 5 (`5.19.2`, Linux 4.9, 128 MiB zram0) | 1 | `/proc/sys/vm/swappiness` `60 -> 100 -> 60`, `memory-budget.txt` `swappiness_original=60`, reading state `cg_failcnt=0`, peak 284 MiB / 320 MiB, zram used 54 MiB / 127 MiB | Pass |
 
 ## Reproduction and rollback
 

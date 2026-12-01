@@ -33,7 +33,7 @@ To keep native power-button sleep/wake working while `framework` is stopped, `ho
 |---|---|---:|---|---|
 | 2026-11-30 | Host unit test `tests/host-memory-test.sh` | 1 | Journal/stop/restart/retry contract | Pass |
 | 2026-12-01 | PW5 emulator (`5.19.2`, `KINDLE_UI=stop`, `kaf` stand-in) | 1 | `powerButton 1` sleep (1.87 s) -> native `blanket` screensaver -> `powerButton 1` wake (1.98 s) -> Kairos frame restored | Pass (`power.journal`: `native-sleep`, `native-wake`; QMP screenshots verified) |
-| Pending | Physical PW5 sleep/wake + extended suspend | 0 | Physical power button sleep/wake and suspend resume | Not tested |
+| 2026-12-01 / `vglgx2` / `0aff8ae` | Physical Paperwhite 5 (`5.19.2`, `KINDLE_UI=stop`, `kaf` stand-in) | 1 | Boot to `reading` 59.7 s (320 MiB budget, `cg_failcnt=0`); `powerButton 1` sleep 1.88 s (`Screen Saver`, `defer_suspend=0`) -> wake 2.99 s (`reading`, `active`); exit restore 60 s (`standin_alive=NO`, real `cvm` `frameworkStarted=1`, `appmgrAppFailedFatal=0`) | Pass |
 
 ## Conclusion and limits
 

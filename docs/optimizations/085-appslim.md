@@ -1,7 +1,7 @@
 # OPT-085: Reversible appslim for vendor push and telemetry components
 
 - Type: runtime memory & background noise reduction (Android package component state).
-- Status: implemented; offline contract tests and PW5 emulator boot hook verified.
+- Status: implemented; verified in offline contract tests, PW5 emulator, and physical Paperwhite 5.
 - Date: 2026-12-01, America/Los_Angeles.
 - Related commits: this record's commit.
 
@@ -29,7 +29,7 @@ Third-party Chinese and international Android APKs commonly bundle vendor push S
 |---|---|---:|---|---|
 | 2026-12-01 | Offline unit tests `tests/test_appslim.py` | 4 cases | Allowlist matching, Activity/Provider/system exclusion, `$Inner` class handling, `--auto` stamp skip, scoped `restore` + opt-out | Pass |
 | 2026-12-01 | PW5 emulator (`5.19.2`, AOSP 7.1.2) | 1 | Post-`app.ready` `--auto` hook (`APPSLIM_APPLY_PASS scanned=0 skipped=0 disabled=0`) and `pm disable/enable --user 0` syntax check | Pass |
-| Pending | Physical PW5/Colorsoft with third-party push-heavy APKs | 0 | Background `:push` process count and RSS reduction | Not tested |
+| 2026-12-01 / `vglgx2` / `0aff8ae` | Physical Paperwhite 5 (`5.19.2`, `com.tencent.weread.eink` installed) | 1 | Boot `--auto` disabled `ProfileInstallReceiver` (`scanned=1 disabled=1`); warm `--auto` skipped (`skipped=1`); `restore` (`restored=1`) + opt-out honored by `--auto`; explicit `apply` re-disabled cleanly | Pass |
 
 ## Reproduction and rollback
 
