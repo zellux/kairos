@@ -14,7 +14,12 @@ DEVICE_PACKAGE_OVERLAYS := device/wereader/kindle_pw5/overlay
 # Tighten Dalvik and dex2oat heaps for 512 MiB RAM (~474 MiB usable) under
 # Linux heuristic overcommit (overcommit_memory=0), and map boot.art in place
 # without spawning patchoat (which defaults to a 256 MiB heap reservation).
+# The dex2oat -Xms values must also drop below -Xmx: the AOSP defaults in
+# default.prop are 64m, and an initial heap above the 48m maximum aborts
+# dex2oat (rosalloc "new_capacity <= max_capacity_") on every dexopt.
 PRODUCT_PROPERTY_OVERRIDES += \
+    dalvik.vm.dex2oat-Xms=16m \
+    dalvik.vm.image-dex2oat-Xms=16m \
     dalvik.vm.heapstartsize=4m \
     dalvik.vm.heapgrowthlimit=48m \
     dalvik.vm.heapsize=64m \

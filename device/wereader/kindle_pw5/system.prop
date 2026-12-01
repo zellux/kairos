@@ -1,0 +1,9 @@
+# Paperwhite 5 system properties copied verbatim into build.prop. Values that
+# contain spaces cannot be expressed through PRODUCT_PROPERTY_OVERRIDES.
+
+# kindle_pw5.mk maps boot.art in place (dalvik.vm.extra-opts=-Xnorelocate), so
+# zygote never writes a relocated boot image into /data/dalvik-cache. installd
+# does not forward extra-opts to dex2oat; without the same runtime option,
+# dex2oat looks for a relocated image that does not exist ("Only the zygote can
+# create the global boot image") and app/system-package dexopt fails.
+dalvik.vm.dex2oat-flags=--runtime-arg -Xnorelocate
