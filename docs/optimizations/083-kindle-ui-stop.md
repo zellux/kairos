@@ -15,7 +15,7 @@ After the stop, the session re-runs reader admission with `MemAvailable` plus tw
 
 The first PW5 run (session CJksyK) admitted 224 MiB; the host still had about 190 MB available while Android hit its cgroup limit 2.5 million times, and a first WeRead launch ANRed while CPU was 85% kernel. The cgroup limit, not host RAM, was the bottleneck. `memory-budget.txt` records `kindle_ui_stopped`.
 
-`android-framework-recover.sh` restarts the journaled jobs in reverse order (`framework`, then `kppmainapp`). This happens after the container stops and after the foreground layer has resumed Xorg/awesome, and before overcommit is restored. Every job is attempted. A failed start leaves recovery incomplete so the watchdog retries it. `kindle-ui.restored` makes the restart happen once, and the journal only accepts the two known job names. A restarted UI opens its own home screen, so the appmgrd return-home request is skipped in that case.
+`android-framework-recover.sh` restarts the journaled jobs in reverse order (`framework`, then `kppmainapp`). This happens after the container stops and after the foreground layer has resumed Xorg/awesome, and before overcommit is restored. Every job is attempted. A failed start leaves recovery incomplete so the watchdog retries it. `kindle-ui.restored` makes the restart happen once, and the journal only accepts the two known job names. Return-home still sends the appmgrd home request after a restart, retrying for up to about a minute while the restarted framework comes up. (The first version skipped it, assuming kppmainapp opens home itself; on PW5 the screen stayed on the last Android frame.)
 
 ## Policy
 
@@ -36,6 +36,8 @@ Not yet run on a device. Open questions to check on PW5:
 - Whether other upstart jobs stop along with `framework` and come back with it.
 - Whether screensaver drawing during sleep depends on the stopped jobs.
 - How long restart takes before the Library is usable again.
+
+First PW5 exit (session CJksyK): both jobs restarted, overcommit restored to 0, all journals marked restored, but home was not drawn until a manual appmgrd home request.
 
 ## Reproduction and rollback
 
