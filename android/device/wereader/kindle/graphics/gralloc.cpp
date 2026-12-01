@@ -181,9 +181,11 @@ struct Rect32 {
 };
 constexpr Rect32 kEmpty = {0, 0, 0, 0};
 
-// hwtcon waveforms (FBInk eink/mtk-kindle.h) and their measured cost via FBInk
-// on this panel, including process start: DU 160 ms, GLRC16 410 ms, GCC16 400 ms.
-constexpr uint32_t kWaveformDU = 1, kWaveformGC16 = 2, kWaveformGCC16 = 14, kWaveformGLRC16 = 15;
+// hwtcon waveforms (FBInk eink/mtk-kindle.h):
+// Colorsoft (32-bpp): DU=1, GCC16=14 (with COLOR_NON_REGAL=0x20000), GLRC16=15.
+// Paperwhite 5 / Malbec (8-bpp Y8): DU=1, GC16=2 (flags=0), GLR16=4 (REAGL).
+constexpr uint32_t kWaveformDU = 1, kWaveformGC16 = 2, kWaveformGLR16 = 4,
+                   kWaveformGCC16 = 14, kWaveformGLRC16 = 15;
 constexpr uint32_t kModePartial = 0, kModeFull = 1;
 // Frames closer together than this are treated as one burst (scrolling,
 // animation) and drawn with fast DU, then cleaned up with GLRC16 once idle.
@@ -207,6 +209,7 @@ struct Framebuffer {
     fb_fix_screeninfo fixed;
     uint8_t* pixels;
     size_t length;
+    bool grayscale;
     uint32_t marker;
     unsigned frames;
     unsigned headlessFrames;
@@ -243,6 +246,13 @@ int64_t waitInflight(Framebuffer* fb) {
     return nowNs() - start;
 }
 
+uint32_t fullWaveform(const Framebuffer* fb) {
+    return fb->grayscale ? kWaveformGC16 : kWaveformGCC16;
+}
+uint32_t reaglWaveform(const Framebuffer* fb) {
+    return fb->grayscale ? kWaveformGLR16 : kWaveformGLRC16;
+}
+
 int sendUpdate(Framebuffer* fb, const Rect32& r, uint32_t waveform, uint32_t mode) {
     property_set("sys.kindle.display_idle", "0");
     KindleUpdate update{};
@@ -251,8 +261,9 @@ int sendUpdate(Framebuffer* fb, const Rect32& r, uint32_t waveform, uint32_t mod
     update.mode = mode;
     update.marker = ++fb->marker;
     update.temperature = 0x1000; // Ambient sensor.
-    // GCC16 keeps the tested COLOR_NON_REGAL flag; CFA stays enabled.
-    update.flags = waveform == kWaveformGCC16 ? 0x20000 : 0;
+    // Colorsoft GCC16 keeps the tested COLOR_NON_REGAL flag; CFA stays enabled.
+    // Monochrome panels do not set color flags.
+    update.flags = (!fb->grayscale && waveform == kWaveformGCC16) ? 0x20000 : 0;
     update.histogram_bw = kWaveformDU;
     update.histogram_gray = kWaveformGC16;
     if (ioctl(fb->fd, KINDLE_SEND_UPDATE, &update) < 0) return -errno;
@@ -264,33 +275,58 @@ int sendUpdate(Framebuffer* fb, const Rect32& r, uint32_t waveform, uint32_t mod
     return 0;
 }
 
-// Copies the composite into the framebuffer word by word and returns the
-// bounds of the changed pixels (left edge and width aligned to 8 pixels).
+// Copies the composite into the framebuffer and returns the bounds of the
+// changed pixels (left edge and width aligned to 8 pixels).
 Rect32 copyChanged(Framebuffer* fb, const Handle* h) {
     const auto* source = reinterpret_cast<const uint8_t*>(uintptr_t(h->address));
-    const bool swap = fb->info.red.offset != 0;
     int minX = h->width, maxX = -1, minY = -1, maxY = -1;
-    for (int y = 0; y < h->height; ++y) {
-        const auto* in = reinterpret_cast<const uint32_t*>(source + size_t(y) * h->stride * 4);
-        auto* out = reinterpret_cast<uint32_t*>(fb->pixels + size_t(y) * fb->fixed.line_length);
-        int first = -1, last = -1;
-        for (int x = 0; x < h->width; ++x) {
-            // libagl supplies RGBX (red in the low byte). The tested Colorsoft
-            // also has red at bit 0; swap red/blue for the other layout.
-            uint32_t s = in[x];
-            uint32_t v = (swap ? ((s & 0xff) << 16) | (s & 0xff00) | ((s >> 16) & 0xff)
-                               : (s & 0xffffff)) | 0xff000000u;
-            if (out[x] != v) {
-                out[x] = v;
-                if (first < 0) first = x;
-                last = x;
+    if (fb->grayscale) {
+        for (int y = 0; y < h->height; ++y) {
+            const auto* in = reinterpret_cast<const uint32_t*>(source + size_t(y) * h->stride * 4);
+            uint8_t* out = fb->pixels + size_t(y) * fb->fixed.line_length;
+            int first = -1, last = -1;
+            for (int x = 0; x < h->width; ++x) {
+                // libagl supplies RGBX (R in low byte). Convert to BT.601 Y8.
+                uint32_t s = in[x];
+                uint8_t v = uint8_t((77u * (s & 0xffu) + 150u * ((s >> 8) & 0xffu) +
+                                     29u * ((s >> 16) & 0xffu) + 128u) >> 8);
+                if (out[x] != v) {
+                    out[x] = v;
+                    if (first < 0) first = x;
+                    last = x;
+                }
+            }
+            if (first >= 0) {
+                if (minY < 0) minY = y;
+                maxY = y;
+                if (first < minX) minX = first;
+                if (last > maxX) maxX = last;
             }
         }
-        if (first >= 0) {
-            if (minY < 0) minY = y;
-            maxY = y;
-            if (first < minX) minX = first;
-            if (last > maxX) maxX = last;
+    } else {
+        const bool swap = fb->info.red.offset != 0;
+        for (int y = 0; y < h->height; ++y) {
+            const auto* in = reinterpret_cast<const uint32_t*>(source + size_t(y) * h->stride * 4);
+            auto* out = reinterpret_cast<uint32_t*>(fb->pixels + size_t(y) * fb->fixed.line_length);
+            int first = -1, last = -1;
+            for (int x = 0; x < h->width; ++x) {
+                // libagl supplies RGBX (red in the low byte). The tested Colorsoft
+                // also has red at bit 0; swap red/blue for the other layout.
+                uint32_t s = in[x];
+                uint32_t v = (swap ? ((s & 0xff) << 16) | (s & 0xff00) | ((s >> 16) & 0xff)
+                                   : (s & 0xffffff)) | 0xff000000u;
+                if (out[x] != v) {
+                    out[x] = v;
+                    if (first < 0) first = x;
+                    last = x;
+                }
+            }
+            if (first >= 0) {
+                if (minY < 0) minY = y;
+                maxY = y;
+                if (first < minX) minX = first;
+                if (last > maxX) maxX = last;
+            }
         }
     }
     if (minY < 0) return kEmpty;
@@ -328,13 +364,13 @@ void* cleanerMain(void* arg) {
         const char* reason;
         if (fb->sinceFlash >= kFlashEvery) {
             region = {0, 0, int(fb->device.width), int(fb->device.height)};
-            waveform = kWaveformGCC16;
+            waveform = fullWaveform(fb);
             reason = "flash";
             fb->sinceFlash = 0;
             fb->burst = kEmpty;
         } else {
             region = fb->burst;
-            waveform = kWaveformGLRC16;
+            waveform = reaglWaveform(fb);
             reason = "burst-cleanup";
             fb->burst = kEmpty;
             fb->sinceFlash++;
@@ -412,14 +448,14 @@ int post(framebuffer_device_t* device, buffer_handle_t buffer) {
         Rect32 region = dirty;
         if (!damage) {
             region = {0, 0, int(device->width), int(device->height)};
-            waveform = kWaveformGCC16;
+            waveform = fullWaveform(fb);
             mode = kModeFull;
         } else if (gap >= 0 && gap < kBurstGapNs) {
             waveform = kWaveformDU;
             mode = kModePartial;
             fb->burst.unite(dirty);
         } else {
-            waveform = kWaveformGLRC16;
+            waveform = reaglWaveform(fb);
             mode = kModeFull; // REAGL-family waveforms pair with FULL (non-flashing).
             fb->sinceFlash++;
         }
@@ -492,15 +528,20 @@ int openDevice(const hw_module_t* module, const char* name, hw_device_t** output
     int rc = 0;
     if (ioctl(fb->fd, FBIOGET_FSCREENINFO, &fb->fixed) ||
         ioctl(fb->fd, FBIOGET_VSCREENINFO, &fb->info)) rc = -errno;
-    // Match only the tested Colorsoft ABI. Do not guess on other devices or
-    // switch modes to fit Android. x/y offsets must already be zero.
-    if (!rc && (strncmp(fb->fixed.id, "hwtcon", 6) || fb->info.xres != 1272 ||
-        fb->info.yres != 1696 || fb->info.bits_per_pixel != 32 ||
-        fb->info.xoffset || fb->info.yoffset ||
-        (fb->info.red.offset != 0 && fb->info.red.offset != 16) ||
-        fb->info.green.offset != 8 || fb->info.blue.offset != 16 - fb->info.red.offset ||
-        fb->info.red.length != 8 || fb->info.green.length != 8 || fb->info.blue.length != 8 ||
-        fb->fixed.line_length < fb->info.xres * 4 ||
+    // Match only verified hwtcon_v2 panel ABIs (Colorsoft 32-bpp RGBX and
+    // Paperwhite 5 / Malbec 8-bpp Y8). Do not guess on other devices or switch
+    // modes to fit Android. x/y offsets must already be zero.
+    bool colorsoft = fb->info.xres == 1272 && fb->info.yres == 1696 &&
+        fb->info.bits_per_pixel == 32 &&
+        (fb->info.red.offset == 0 || fb->info.red.offset == 16) &&
+        fb->info.green.offset == 8 && fb->info.blue.offset == 16 - fb->info.red.offset &&
+        fb->info.red.length == 8 && fb->info.green.length == 8 && fb->info.blue.length == 8 &&
+        fb->fixed.line_length >= fb->info.xres * 4;
+    bool malbec = fb->info.xres == 1236 && fb->info.yres == 1648 &&
+        fb->info.bits_per_pixel == 8 &&
+        fb->fixed.line_length >= fb->info.xres;
+    if (!rc && (strncmp(fb->fixed.id, "hwtcon", 6) ||
+        fb->info.xoffset || fb->info.yoffset || (!colorsoft && !malbec) ||
         uint64_t(fb->fixed.line_length) * fb->info.yres > fb->fixed.smem_len)) rc = -ENOTSUP;
     if (rc) {
         ALOGE("framebuffer rejected rc=%d id=%.16s %ux%u bpp=%u offset=%u,%u rgb=%u/%u,%u/%u,%u/%u stride=%u memory=%u",
@@ -510,6 +551,7 @@ int openDevice(const hw_module_t* module, const char* name, hw_device_t** output
               fb->fixed.line_length, fb->fixed.smem_len);
         close(fb->fd); free(fb); return rc;
     }
+    fb->grayscale = malbec;
     fb->length = size_t(fb->fixed.line_length) * fb->info.yres;
     fb->marker = (uint32_t(getpid()) << 16);
     pthread_mutex_init(&fb->mutex, nullptr);
@@ -524,7 +566,8 @@ int openDevice(const hw_module_t* module, const char* name, hw_device_t** output
     d.common.close = closeFramebuffer;
     const_cast<uint32_t&>(d.width) = fb->info.xres;
     const_cast<uint32_t&>(d.height) = fb->info.yres;
-    const_cast<int&>(d.stride) = fb->fixed.line_length / 4;
+    const_cast<int&>(d.stride) = fb->grayscale ? int(fb->fixed.line_length)
+                                               : int(fb->fixed.line_length / 4);
     const_cast<int&>(d.format) = HAL_PIXEL_FORMAT_RGBX_8888;
     const_cast<float&>(d.xdpi) = 300;
     const_cast<float&>(d.ydpi) = 300;
@@ -534,7 +577,8 @@ int openDevice(const hw_module_t* module, const char* name, hw_device_t** output
     const_cast<int&>(d.numFramebuffers) = 2;
     d.setSwapInterval = swapInterval;
     d.post = post;
-    ALOGI("opened %ux%u, stride %d; no modeset or framebuffer write", d.width, d.height, d.stride);
+    ALOGI("opened %ux%u %s, stride %d; no modeset or framebuffer write",
+          d.width, d.height, fb->grayscale ? "Y8" : "RGBX", d.stride);
     *output = &d.common;
     return 0;
 }
