@@ -84,9 +84,6 @@ android /system/bin/sh -c '
     done
     setprop pm.dexopt.first-boot interpret-only
     setprop pm.dexopt.boot interpret-only
-    # Owner-installed APKs skip install-time dex2oat. Verifying a large APK
-    # inside the low-RAM budget thrashes for minutes; ART verifies lazily.
-    setprop pm.dexopt.install verify-at-runtime
     setprop sys.kindle.headless 1
     setprop sys.kindle.frames 0
     setprop sys.kindle.reader_managed 1
@@ -158,6 +155,7 @@ esac
 installed=$(android /system/bin/cmd package list packages --user 0 "$PACKAGE" || true)
 if ! printf '%s\n' "$installed" | grep -Fqx "package:$PACKAGE"; then
     [ "$PROFILE" = weread ] || { echo 'Kairos is missing; install its matching runtime kit' >&2; exit 1; }
+    android /system/bin/setprop pm.dexopt.install verify-at-runtime
     reader_android 120 /system/bin/pm install -r --abi armeabi-v7a \
         /data/local/tmp/package-under-test.apk >"$READER/install.log" 2>&1
     grep -q '^Success' "$READER/install.log"
