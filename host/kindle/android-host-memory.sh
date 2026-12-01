@@ -4,7 +4,9 @@
 # directory before it is made; android-framework-recover.sh undoes it, so
 # owner death and retried recovery restore the original host state.
 
-host_overcommit_read() { IFS= read -r host_vm_value </proc/sys/vm/overcommit_memory; }
+# Linux 4.9 sysctl files end after the first byte when ash reads them one
+# byte at a time, so `read` sees EOF without a newline and fails. Use cat.
+host_overcommit_read() { host_vm_value=$(cat /proc/sys/vm/overcommit_memory); }
 host_overcommit_write() { printf '%s\n' "$1" >/proc/sys/vm/overcommit_memory; }
 
 # Linux 4.9 heuristic overcommit (mode 0) counts only free memory, file cache
