@@ -4,7 +4,10 @@
 # set. Undo only journaled steps, in a fixed order, and stay retryable.
 FG_FB=${KINDLE_FB:-/dev/fb0}
 FG_FBINK=${KINDLE_FBINK:-/mnt/us/libkh/bin/fbink}
-FG_FB_BYTES=8629248
+fb_geometry
+FG_FB_STRIDE=$FB_STRIDE
+FG_FB_HEIGHT=$FB_HEIGHT
+FG_FB_BYTES=$FB_BYTES
 
 fg_log() { printf '%s\n' "$1" >>"$SESSION/journal"; }
 
@@ -14,7 +17,7 @@ fg_stop_android() { "$SCRIPT_DIR/android-stop.sh"; }
 fg_reset_display() { busybox timeout 2 "$SCRIPT_DIR/android-shell.sh" /system/bin/wm overscan reset; }
 fg_restore_pixels() {
     [ "$(busybox stat -c %s "$SESSION/original.bgra")" = "$FG_FB_BYTES" ] || return 1
-    busybox dd if="$SESSION/original.bgra" of="$FG_FB" bs=5088 count=1696 conv=notrunc 2>/dev/null || return 1
+    busybox dd if="$SESSION/original.bgra" of="$FG_FB" bs="$FG_FB_STRIDE" count="$FG_FB_HEIGHT" conv=notrunc 2>/dev/null || return 1
     busybox timeout 6 "$FG_FBINK" -q -w -W GC16 -s
 }
 # Best effort, once: Android's own logs are lost when it is stopped.

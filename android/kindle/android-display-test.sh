@@ -32,8 +32,9 @@ cp "$RUN/init.identity" "$SESSION/init.identity"
 "$SCRIPT_DIR/android-shell.sh" /system/bin/kindle_graphics_test --fb-info
 # Save exactly the tested visible region. Keep the user's pixels on device.
 umask 077
-busybox dd if=/dev/fb0 of="$SESSION/original.bgra.tmp" bs=5088 count=1696 2>/dev/null
-[ "$(busybox stat -c %s "$SESSION/original.bgra.tmp")" = 8629248 ]
+fb_geometry
+busybox dd if=/dev/fb0 of="$SESSION/original.bgra.tmp" bs="$FB_STRIDE" count="$FB_HEIGHT" 2>/dev/null
+[ "$(busybox stat -c %s "$SESSION/original.bgra.tmp")" = "$FB_BYTES" ]
 mv "$SESSION/original.bgra.tmp" "$SESSION/original.bgra"
 "$SCRIPT_DIR/android-shell.sh" /system/bin/setprop sys.kindle.frames 0
 "$SCRIPT_DIR/android-shell.sh" /system/bin/setprop sys.kindle.display 1

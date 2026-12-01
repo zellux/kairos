@@ -32,8 +32,9 @@ setsid sh -c 'sleep 50; exec "$1/android-framework-display-recover.sh" "$2" "$3"
 # Both recoveries restore the same original power state, even if they overlap.
 cp "$FRAMEWORK/power.original" "$SESSION/power.original"
 umask 077
-busybox dd if=/dev/fb0 of="$SESSION/original.bgra.tmp" bs=5088 count=1696 2>/dev/null
-[ "$(busybox stat -c %s "$SESSION/original.bgra.tmp")" = 8629248 ]
+fb_geometry
+busybox dd if=/dev/fb0 of="$SESSION/original.bgra.tmp" bs="$FB_STRIDE" count="$FB_HEIGHT" 2>/dev/null
+[ "$(busybox stat -c %s "$SESSION/original.bgra.tmp")" = "$FB_BYTES" ]
 mv "$SESSION/original.bgra.tmp" "$SESSION/original.bgra"
 android /system/bin/setprop sys.kindle.display 1
 android /system/bin/setprop sys.kindle.headless 0

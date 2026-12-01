@@ -23,8 +23,9 @@ if container_process; then
     "$SCRIPT_DIR/android-stop.sh"
 fi
 if [ -f "$SESSION/original.bgra" ]; then
-    [ "$(busybox stat -c %s "$SESSION/original.bgra")" = 8629248 ]
-    busybox dd if="$SESSION/original.bgra" of=/dev/fb0 bs=5088 count=1696 conv=notrunc 2>/dev/null
+    fb_geometry
+    [ "$(busybox stat -c %s "$SESSION/original.bgra")" = "$FB_BYTES" ]
+    busybox dd if="$SESSION/original.bgra" of=/dev/fb0 bs="$FB_STRIDE" count="$FB_HEIGHT" conv=notrunc 2>/dev/null
     busybox timeout 6 /mnt/us/libkh/bin/fbink -q -w -W GC16 -s
     rm "$SESSION/original.bgra"
 fi

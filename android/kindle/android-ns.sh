@@ -46,8 +46,12 @@ ro_bind() {
 	mount -o remount,bind,ro "$2"
 }
 
-mount -o ro,loop "$A/system.img" "$R/system"
-mount -o loop "$A/data.img" "$R/data"
+sys_loop=$(find_free_loop)
+busybox losetup -r "$sys_loop" "$IMAGES/system.img"
+mount -o ro -t ext4 "$sys_loop" "$R/system"
+data_loop=$(find_free_loop)
+busybox losetup "$data_loop" "$IMAGES/data.img"
+mount -t ext4 "$data_loop" "$R/data"
 
 # A fixed USB inbox is the only native user directory exposed to Android.
 # No recursive bind: nested host mounts must not be imported with it.
@@ -66,7 +70,7 @@ if [ "${ANDROID_DIRECT_IO:-0}" != 0 ]; then
     for image in system data; do
         image_loop=$(busybox awk -v target="$R/$image" '$2 == target {print $1}' /proc/mounts)
         [ -n "$image_loop" ]
-        "$A/kindle-loop-cache" "$cache_mode" "$image_loop" "$A/$image.img"
+        "$A/kindle-loop-cache" "$cache_mode" "$image_loop" "$IMAGES/$image.img"
     done
 fi
 

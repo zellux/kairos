@@ -15,22 +15,22 @@ fi
 for node in /sys/block/loop*/loop/backing_file; do
     [ -r "$node" ] || continue
     IFS= read -r backing <"$node" || continue
-    [ "$backing" != "$A/data.img" ] || { echo 'data.img is attached to a loop' >&2; exit 1; }
+    [ "$backing" != "$IMAGES/data.img" ] || { echo 'data.img is attached to a loop' >&2; exit 1; }
 done
-[ "$(busybox stat -c %s "$A/data.img")" = 268435456 ] || {
+[ "$(busybox stat -c %s "$IMAGES/data.img")" = 268435456 ] || {
     echo 'only the original 256 MiB image can be grown by this script' >&2
     exit 1
 }
-BACKUP=$A/data.img.before-apps
-NEXT=$A/data.img.growing
+BACKUP=$IMAGES/data.img.before-apps
+NEXT=$IMAGES/data.img.growing
 [ ! -e "$BACKUP" ] && [ ! -e "$NEXT" ]
-available=$(df -Pk "$A" | busybox awk 'END {print $4}')
+available=$(df -Pk "$IMAGES" | busybox awk 'END {print $4}')
 [ "$available" -ge 1572864 ] || { echo 'need 1.5 GiB free for backup and growth' >&2; exit 1; }
 umask 077
-cp -p "$A/data.img" "$BACKUP"
-cmp "$A/data.img" "$BACKUP"
+cp -p "$IMAGES/data.img" "$BACKUP"
+cmp "$IMAGES/data.img" "$BACKUP"
 busybox sha256sum "$BACKUP" >"$BACKUP.sha256"
-cp -p "$A/data.img" "$NEXT"
+cp -p "$IMAGES/data.img" "$NEXT"
 # A corrected filesystem (status 1) is also safe to continue with.
 status=0
 /sbin/e2fsck -f -p "$NEXT" || status=$?
@@ -44,5 +44,5 @@ status=0
 [ "$status" -le 1 ]
 /sbin/e2fsck -f -n "$NEXT"
 sync
-mv "$NEXT" "$A/data.img"
+mv "$NEXT" "$IMAGES/data.img"
 echo 'DATA_GROW_1G_PASS original_backup=data.img.before-apps'

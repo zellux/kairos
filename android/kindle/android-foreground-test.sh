@@ -149,8 +149,9 @@ host_ui_pause "$SESSION"
 log ui-paused
 
 umask 077
-busybox dd if=/dev/fb0 of="$SESSION/original.bgra.tmp" bs=5088 count=1696 2>/dev/null
-[ "$(busybox stat -c %s "$SESSION/original.bgra.tmp")" = 8629248 ]
+fb_geometry
+busybox dd if=/dev/fb0 of="$SESSION/original.bgra.tmp" bs="$FB_STRIDE" count="$FB_HEIGHT" 2>/dev/null
+[ "$(busybox stat -c %s "$SESSION/original.bgra.tmp")" = "$FB_BYTES" ]
 mv "$SESSION/original.bgra.tmp" "$SESSION/original.bgra"
 log pixels-saved
 

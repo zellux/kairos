@@ -21,21 +21,26 @@ for lock in framework.lock display.lock foreground.lock home-ui.lock app.lock; d
 done
 for loop_file in /sys/block/loop*/loop/backing_file; do
     [ -r "$loop_file" ] || continue
-    case "$(cat "$loop_file")" in "$A/system.img"*|"$A/data.img"*) echo 'an Android image is attached to a loop device' >&2; exit 1 ;; esac
+    case "$(cat "$loop_file")" in "$IMAGES/system.img"*|"$IMAGES/data.img"*) echo 'an Android image is attached to a loop device' >&2; exit 1 ;; esac
 done
 (cd "$KIT" && busybox sha256sum -c base.odex.sha256)
 boot_sum=$(busybox awk '{print $1}' "$KIT/boot.sha256")
 BACKUP=$A/odex-backup/$(date +%Y%m%d%H%M%S)
 mkdir -p "$BACKUP"
 busybox unshare -m sh -eu -c '
-    A=$1 KIT=$2 BACKUP=$3 APP_DIR=$4 APK_SHA256=$5 boot_sum=$6
+    . "$1/android-common.sh"
+    IMAGES=$2 KIT=$3 BACKUP=$4 APP_DIR=$5 APK_SHA256=$6 boot_sum=$7
     M=$(mktemp -d /var/local/odex-install.XXXXXX)
     mkdir "$M/system" "$M/data"
-    trap "cd /; umount $M/system 2>/dev/null || true; umount $M/data 2>/dev/null || true; rmdir $M/system $M/data $M" EXIT
-    mount -o ro,loop "$A/system.img" "$M/system"
+    sys_dev=$(find_free_loop)
+    busybox losetup -r "$sys_dev" "$IMAGES/system.img"
+    data_dev=$(find_free_loop)
+    busybox losetup "$data_dev" "$IMAGES/data.img"
+    trap "cd /; umount $M/system 2>/dev/null || true; umount $M/data 2>/dev/null || true; busybox losetup -d $sys_dev 2>/dev/null || true; busybox losetup -d $data_dev 2>/dev/null || true; rmdir $M/system $M/data $M" EXIT
+    mount -o ro -t ext4 "$sys_dev" "$M/system"
     set -- $(busybox sha256sum "$M/system/framework/arm/boot.oat")
     [ "$1" = "$boot_sum" ] || { echo "odex was built for a different boot image" >&2; exit 1; }
-    mount -o loop "$A/data.img" "$M/data"
+    mount -t ext4 "$data_dev" "$M/data"
     D=$M/data/$APP_DIR
     set -- $(busybox sha256sum "$D/base.apk")
     [ "$1" = "$APK_SHA256" ] || { echo "installed APK differs" >&2; exit 1; }
@@ -52,4 +57,4 @@ busybox unshare -m sh -eu -c '
     sync
     (cd "$KIT" && busybox sha256sum base.odex) | busybox sed "s|base.odex|$O|" | busybox sha256sum -c -
     echo "ODEX_INSTALL_PASS owner=$owner mode=$mode backup=$BACKUP"
-' sh "$A" "$KIT" "$BACKUP" "$APP_DIR" "$APK_SHA256" "$boot_sum"
+' sh "$SCRIPT_DIR" "$IMAGES" "$KIT" "$BACKUP" "$APP_DIR" "$APK_SHA256" "$boot_sum"

@@ -215,6 +215,28 @@ echo "fake 2000000 100000 ${TEST_FREE_KB:-2000000} 5% /"
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('FBInk', result.stderr)
 
+    def test_split_install_places_runtime_and_images_separately(self):
+        images_dest = self.root / 'vfat-images'
+        result = self.run_installer(KAIROS_IMAGES_DIR=str(images_dest))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f'KAIROS_PREBUILT_INSTALL_PASS dest={self.dest} images={images_dest}', result.stdout)
+        self.assertEqual((self.dest / 'images.dir').read_text().strip(), str(images_dest))
+        self.assertEqual((images_dest / 'system.img').read_bytes(), b'fake-system-image-bytes')
+        self.assertEqual((images_dest / 'data.img').read_bytes(), b'fake-data-image-bytes')
+        self.assertFalse((self.dest / 'system.img').exists())
+        self.assertEqual((self.dest / 'root/init').read_bytes(), b'init-bin')
+        self.assertEqual(self.log.read_text().splitlines(), ['check kairos', 'install kairos'])
+
+    def test_split_install_refuses_existing_images_dir(self):
+        images_dest = self.root / 'vfat-images'
+        images_dest.mkdir()
+        (images_dest / 'data.img').write_bytes(b'keep')
+        result = self.run_installer(KAIROS_IMAGES_DIR=str(images_dest))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('Refusing to overwrite existing image directory', result.stderr)
+        self.assertFalse(self.dest.exists())
+        self.assertEqual((images_dest / 'data.img').read_bytes(), b'keep')
+
 
 if __name__ == '__main__':
     unittest.main()

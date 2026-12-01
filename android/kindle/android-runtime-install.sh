@@ -29,11 +29,11 @@ for lock in framework.lock display.lock foreground.lock home-ui.lock app.lock; d
 done
 for loop_file in /sys/block/loop*/loop/backing_file; do
     [ -r "$loop_file" ] || continue
-    case "$(cat "$loop_file")" in "$A/system.img"*) echo 'system.img is attached to a loop device' >&2; exit 1 ;; esac
+    case "$(cat "$loop_file")" in "$IMAGES/system.img"*) echo 'system.img is attached to a loop device' >&2; exit 1 ;; esac
 done
 
 (cd "$KIT" && busybox sha256sum -c runtime-update.sha256)
-STAGE=$(mktemp -d "$A/runtime-install.XXXXXX")
+STAGE=$(mktemp -d "$IMAGES/runtime-install.XXXXXX")
 tar -xzf "$KIT/runtime-update.tgz" -C "$STAGE"
 (cd "$STAGE" && busybox sha256sum -c RUNTIME_SHA256SUMS >/dev/null)
 busybox awk '{print $2}' "$STAGE/RUNTIME_SHA256SUMS" >"$STAGE/paths"
@@ -46,11 +46,12 @@ while read -r p; do
 done <"$STAGE/paths"
 
 # system/: update a copy inside a private mount namespace.
-cp "$A/system.img" "$STAGE/system.img.new"
+cp "$IMAGES/system.img" "$STAGE/system.img.new"
 busybox unshare -m sh -eu -c '
-    S=$1
+    . "$1/android-common.sh"
+    S=$2
     mkdir "$S/mnt"
-    dev=$(busybox losetup -f)
+    dev=$(find_free_loop)
     busybox losetup "$dev" "$S/system.img.new"
     trap "cd /; umount $S/mnt 2>/dev/null || true; busybox losetup -d $dev" EXIT
     mount -t ext4 "$dev" "$S/mnt"
@@ -74,11 +75,11 @@ busybox unshare -m sh -eu -c '
         [ "$1" = "$sum" ] || { echo "verify failed: $p" >&2; exit 1; }
     done
     echo SYSTEM_FILES_VERIFIED
-' sh "$STAGE"
+' sh "$SCRIPT_DIR" "$STAGE"
 # AOSP make_ext4fs images already fail e2fsck on bitmap padding. Require the
 # updated copy to report exactly the problems the installed image reports.
 fsck_problems() { /sbin/e2fsck -fn "$1" 2>&1 | busybox grep '? no$' | busybox sort -u || true; }
-fsck_problems "$A/system.img" >"$STAGE/e2fsck.before"
+fsck_problems "$IMAGES/system.img" >"$STAGE/e2fsck.before"
 fsck_problems "$STAGE/system.img.new" >"$STAGE/e2fsck.after"
 cmp -s "$STAGE/e2fsck.before" "$STAGE/e2fsck.after" || {
     echo 'e2fsck found new problems in the updated image:' >&2
@@ -106,6 +107,6 @@ while read -r sum p; do
     [ "$1" = "$sum" ] || { echo "verify failed: $p" >&2; exit 1; }
 done <"$STAGE/RUNTIME_SHA256SUMS"
 
-mv "$A/system.img" "$A/system.img.prev"
-mv "$STAGE/system.img.new" "$A/system.img"
-echo "RUNTIME_INSTALL_PASS files=$(busybox wc -l <"$STAGE/paths") backup=$BACKUP previous=$A/system.img.prev"
+mv "$IMAGES/system.img" "$IMAGES/system.img.prev"
+mv "$STAGE/system.img.new" "$IMAGES/system.img"
+echo "RUNTIME_INSTALL_PASS files=$(busybox wc -l <"$STAGE/paths") backup=$BACKUP previous=$IMAGES/system.img.prev"

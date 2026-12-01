@@ -21,8 +21,11 @@ if container_process; then
 	exit 1
 fi
 [ "$(id -u)" = 0 ] || { echo 'run as root' >&2; exit 1; }
-for required in container-enter root/init root/.android_container root/init.container.rc system.img data.img; do
+for required in container-enter root/init root/.android_container root/init.container.rc; do
 	[ -f "$A/$required" ] || { echo "missing: $A/$required" >&2; exit 1; }
+done
+for required in system.img data.img; do
+	[ -f "$IMAGES/$required" ] || { echo "missing: $IMAGES/$required" >&2; exit 1; }
 done
 [ -x "$A/container-enter" ] || { echo 'container-enter must be executable' >&2; exit 1; }
 case "${ANDROID_DIRECT_IO:-0}" in
