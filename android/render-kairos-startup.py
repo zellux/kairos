@@ -19,11 +19,10 @@ assets = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(assets)
 
 
-def render(font, step=0):
+def render(font, step=0, width=1272, height=1696):
     if step not in (0, 1, 2):
         raise ValueError('Unknown startup milestone')
     scale = 2
-    width, height = 1272, 1696
     image = Image.new('RGB', (width * scale, height * scale), 'white')
     draw = ImageDraw.Draw(image)
     source = ET.parse(ROOT / 'branding/kairos-logo.svg').getroot()
@@ -55,22 +54,26 @@ def render(font, step=0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--font', type=Path, required=True)
+    parser.add_argument('--width', type=int, default=1272)
+    parser.add_argument('--height', type=int, default=1696)
+    parser.add_argument('--out-dir', type=Path, default=ROOT / 'branding')
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    exports = [('kairos-startup.png', render(args.font))]
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    exports = [('kairos-startup.png', render(args.font, 0, args.width, args.height))]
     for step, name in ((1, 'prepare'), (2, 'open')):
-        image = render(args.font, step)
+        image = render(args.font, step, args.width, args.height)
         exports.append(('kairos-startup-' + name + '.png',
                         image.crop((0, PROGRESS_TOP, image.width, PROGRESS_BOTTOM))))
     for name, image in exports:
-        path = ROOT / 'branding' / name
+        path = args.out_dir / name
         if args.check:
             actual = Image.open(path).convert('RGB')
             if actual.size != image.size or actual.tobytes() != image.tobytes():
                 raise SystemExit('Stale native startup asset: ' + name)
         else:
             image.save(path)
-    print('NATIVE_STARTUP_ASSET_PASS full page and two 1272x320 RGB milestone bands')
+    print(f'NATIVE_STARTUP_ASSET_PASS full page and two {args.width}x{PROGRESS_BOTTOM - PROGRESS_TOP} RGB milestone bands')
 
 
 if __name__ == '__main__':

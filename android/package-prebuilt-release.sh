@@ -101,8 +101,8 @@ trap 'rm -rf "$STAGE_ROOT"' EXIT
 BUNDLE_DIR="$STAGE_ROOT/$BUNDLE_NAME"
 mkdir -p "$BUNDLE_DIR"
 
-echo "Packaging local Kindle host scripts..."
-"$SCRIPT_DIR/package-reader-host.sh" "$BUNDLE_DIR"
+echo "Packaging local Kindle host scripts ($TARGET)..."
+"$SCRIPT_DIR/package-reader-host.sh" --target "$TARGET" "$BUNDLE_DIR"
 
 echo "Fetching verified build artifacts from $HOST ($PKG_DIR)..."
 ssh "$HOST" "tar --owner=0 --group=0 -C ~/aosp/$PKG_DIR -cf - \

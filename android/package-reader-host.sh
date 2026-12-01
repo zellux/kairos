@@ -1,8 +1,21 @@
 #!/bin/sh
 # Host-only release. Install a matching runtime-update.tgz separately while stopped.
+#
+#   android/package-reader-host.sh [--target colorsoft|pw5] OUTPUT_DIRECTORY
 set -eu
 S=$(CDPATH= cd "$(dirname "$0")" && pwd)
-OUT=${1:?usage: package-reader-host.sh OUTPUT_DIRECTORY}
+TARGET=colorsoft
+if [ "${1:-}" = --target ]; then
+    [ "$#" -ge 3 ] || { echo 'usage: package-reader-host.sh [--target colorsoft|pw5] OUTPUT_DIRECTORY' >&2; exit 1; }
+    TARGET=$2
+    shift 2
+fi
+case "$TARGET" in
+    colorsoft) BRANDING=$S/branding ;;
+    pw5) BRANDING=$S/branding/pw5 ;;
+    *) echo "Unsupported --target: $TARGET" >&2; exit 1 ;;
+esac
+OUT=${1:?usage: package-reader-host.sh [--target colorsoft|pw5] OUTPUT_DIRECTORY}
 mkdir -p "$OUT"
 OUT=$(CDPATH= cd "$OUT" && pwd)
 STAGE=$(mktemp -d)
@@ -12,8 +25,8 @@ cp "$S/scriptlet/WeRead.sh" "$STAGE/reader-home.sh"
 cp "$S/scriptlet/Kairos.sh" "$STAGE/kairos-home.sh"
 cp "$S/scriptlet/wereader-icon.png" "$STAGE/"
 cp "$S/scriptlet/kairos-icon.png" "$STAGE/"
-cp "$S/branding/kairos-startup.png" "$STAGE/"
-cp "$S/branding/kairos-startup-prepare.png" "$S/branding/kairos-startup-open.png" "$STAGE/"
+cp "$BRANDING/kairos-startup.png" "$STAGE/"
+cp "$BRANDING/kairos-startup-prepare.png" "$BRANDING/kairos-startup-open.png" "$STAGE/"
 # Publish a new cover URL for new image bytes; preserve the stable copy for
 # older installed entries until they are refreshed through the owned installer.
 ICON_HASH=$(shasum -a 256 "$S/scriptlet/kairos-icon.png" | cut -c1-16)
