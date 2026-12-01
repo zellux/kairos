@@ -10,8 +10,8 @@ Download the prebuilt bundle matching your Kindle model from [GitHub Releases](h
 
 | Device | Tested firmware & kernel | RAM & panel | Download asset | Status |
 |---|---|---|---|---|
-| **Kindle Colorsoft** (`SeaBreeze` / `Bellatrix4`) | `5.19.5` / `5.15.41-lab126` (64-bit Binder v8) | 1 GiB · 1272×1696 32-bpp | `kairos-0.1-dev-<commit>-colorsoft.tar.gz` | Physical reading verified |
-| **Kindle Paperwhite 5** (`M2L3EK` / `Malbec`) | `5.19.2` / `4.9.77-lab126` (32-bit Binder v7) | 512 MiB · 1236×1648 8-bpp `Y8` | `kairos-0.1-dev-<commit>-pw5.tar.gz` | Experimental; physical launch & WeRead verified |
+| **Kindle Colorsoft** (`SeaBreeze` / `Bellatrix4`) | `5.19.5` / `5.15.41-lab126` (64-bit Binder v8) | 1 GiB · 1272×1696 32-bpp | `kairos-0.1-dev-<commit>-colorsoft.tar.gz` | Verified (1 GiB RAM) |
+| **Kindle Paperwhite 5** (`M2L3EK` / `Malbec`) | `5.19.2` / `4.9.77-lab126` (32-bit Binder v7) | 512 MiB · 1236×1648 8-bpp `Y8` | `kairos-0.1-dev-<commit>-pw5.tar.gz` | Verified (512 MiB RAM; stops Kindle UI while running; sleep/wake untested) |
 
 > **Bundles are not interchangeable.** Colorsoft uses 64-bit Binder v8 (Linux 5.15) while Paperwhite 5 uses 32-bit Binder v7 (Linux 4.9) and a low-RAM build. Installing the wrong bundle will fail to boot. Other Kindle models and firmware versions are untested.
 

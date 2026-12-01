@@ -10,7 +10,7 @@ Kairos is an unreleased **0.1 development build**. Treat prebuilt bundles as exp
 
 ### Tested hardware and firmware
 
-| Item | Colorsoft (verified physical) | Paperwhite 5 / M2L3EK (experimental) |
+| Item | Colorsoft (1 GiB RAM) | Paperwhite 5 / M2L3EK (512 MiB RAM) |
 |---|---|---|
 | Device | Kindle Colorsoft (`SeaBreeze` / `Bellatrix4`, MediaTek MT8512 dual Cortex-A7, 1 GiB RAM + 128 MiB swap) | Kindle Paperwhite 5 (`M2L3EK` / `Malbec` / `Bellatrix`, MediaTek MT8110 dual Cortex-A53 32-bit, ~474 MiB RAM + 128 MiB zram) |
 | Panel | `/dev/fb0` via `hwtcon_v2`, 1272×1696 visible (300 dpi, 32-bpp RGBX) | `/dev/fb0` via `hwtcon_v2`, 1236×1648 visible (300 dpi, 8-bpp `Y8` grayscale) |
