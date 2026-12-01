@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Low-RAM 300-dpi e-ink overlay for Kindle Paperwhite 5 (M2L3EK, ~474 MiB RAM).
+     ProcessList.java scales lmkd minfree by max(scaleMem, scaleDisp); a 1236x1648
+     panel otherwise forces the 1 GiB+ table (72 MiB foreground kill threshold).
+     Cap the top cached bucket at 48 MiB (~19 MiB foreground adj=0 threshold). -->
+<resources>
+    <integer name="config_lowMemoryKillerMinFreeKbytesAbsolute">49152</integer>
+</resources>

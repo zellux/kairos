@@ -9,7 +9,19 @@ PRODUCT_BRAND := wereader
 PRODUCT_MODEL := Kindle Paperwhite 5 Android
 PRODUCT_MANUFACTURER := wereader
 
-# Tighten Dalvik heap limits for 512 MiB RAM (~474 MiB usable).
+DEVICE_PACKAGE_OVERLAYS := device/wereader/kindle_pw5/overlay
+
+# Tighten Dalvik and dex2oat heaps for 512 MiB RAM (~474 MiB usable) under
+# Linux heuristic overcommit (overcommit_memory=0), and map boot.art in place
+# without spawning patchoat (which defaults to a 256 MiB heap reservation).
 PRODUCT_PROPERTY_OVERRIDES += \
-    dalvik.vm.heapsize=128m \
-    dalvik.vm.heapgrowthlimit=64m
+    dalvik.vm.heapstartsize=4m \
+    dalvik.vm.heapgrowthlimit=48m \
+    dalvik.vm.heapsize=64m \
+    dalvik.vm.heapminfree=512k \
+    dalvik.vm.heapmaxfree=2m \
+    dalvik.vm.dex2oat-Xmx=48m \
+    dalvik.vm.image-dex2oat-Xmx=48m \
+    dalvik.vm.dex2oat-threads=1 \
+    dalvik.vm.image-dex2oat-threads=1 \
+    dalvik.vm.extra-opts=-Xnorelocate
