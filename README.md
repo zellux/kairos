@@ -8,7 +8,7 @@ Kairos runs apps in one shared Android 7.1.2 container on the Kindle kernel. It 
 
 Apps need to work on Android 7.1 and ARMv7 with software graphics. WeRead reading and short sleep/wake passed physical testing. Orion Viewer passed virtual display and input tests. Long sessions, deep sleep, and battery impact remain unmeasured. [Compatibility](docs/app-compatibility/README.md)
 
-**Device resources.** Sessions need at least 448 MiB of available RAM, including a 64 MiB Kindle reserve. The build creates a 512 MiB system image and a 256 MiB data image. The test installation grew the data image to 1 GiB, for 1.5 GiB of image capacity before archives and backups. Growing the data image requires 1.5 GiB of free Kindle storage for staging and backup. Runtime updates also stage a copy of the system image. Apps and downloads use space inside the data image. [Memory budget](docs/optimizations/040-reader-memory-guard.md) · [Images and updates](android/README.md#build-and-package) · [Storage guide](docs/app-management/user-guide.md#check-space-and-remove-an-app)
+**Device resources.** Sessions need at least 448 MiB of available RAM on 1 GiB devices (including a 64 MiB Kindle reserve), or a reduced 160 MiB low-RAM budget on 512 MiB Paperwhite 5 (M2L3EK, experimental). The build creates a 512 MiB system image and a 256 MiB data image. The test installation grew the data image to 1 GiB, for 1.5 GiB of image capacity before archives and backups. Growing the data image requires 1.5 GiB of free Kindle storage for staging and backup. Runtime updates also stage a copy of the system image. Apps and downloads use space inside the data image. [Memory budget](docs/optimizations/040-reader-memory-guard.md) · [Images and updates](docs/build-from-source.md#build-and-package) · [Storage guide](docs/app-management/user-guide.md#check-space-and-remove-an-app)
 
 ## Performance
 
@@ -27,4 +27,15 @@ An early WeRead launch still had no first frame at the **three-minute timeout**.
 
 Virtual captures from Kindle tests showing the launcher, WeRead starting up, and a synthetic PDF in Orion Viewer.
 
-[Prebuilt install & tested scope](docs/prebuilt-install.md) · [Build from source](android/README.md) · [Launch & return](docs/launch-and-return.md) · [Manage apps](docs/app-management/user-guide.md)
+## Repository layout
+
+- `device/` — AOSP 7.1.2 device trees (`kindle` for Colorsoft, `kindle_pw5` for Paperwhite 5), software `gralloc`/e-ink HAL, Kairos launcher/app manager, and container helpers.
+- `patches/` — Minimal AOSP patches (`art`, `frameworks/base`, `frameworks/native`, `system/core`, `system/netd`).
+- `host/` — Kindle-side runtime scripts (`host/kindle/`), Library Scriptlets (`host/scriptlet/`), and prebuilt installer (`host/install-prebuilt.sh`).
+- `branding/` — Kairos vector mark and native startup splash assets (`1272×1696` and `1236×1648`).
+- `scripts/` — Build-host sync, release packaging, asset rendering, and profiling tools.
+- `docker/` — Reproducible Ubuntu 16.04 AOSP 7.1.2 builder image.
+- `tests/` — Offline unit, lifecycle, recovery, and packaging test suite.
+- `docs/` — Prebuilt installation, source build, app management, and optimization records.
+
+[Prebuilt install & tested scope](docs/prebuilt-install.md) · [Build from source](docs/build-from-source.md) · [Launch & return](docs/launch-and-return.md) · [Manage apps](docs/app-management/user-guide.md)

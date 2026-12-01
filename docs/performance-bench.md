@@ -26,13 +26,13 @@ Check that `ReaderFragmentActivity` is foregrounded before and after each tap. W
 Rows in `bench/manifest.tsv` start as `PENDING_REVIEW`. Inspect both frames to confirm the intended page turn, direction, and return to the original page. Write only verified sample IDs to `reviewed.txt`. Exclude covers, blurbs, contents, launcher screens, and unrelated interactions.
 
 ```sh
-python3 android/refresh-latency.py PRIVATE_LOG --verified-samples PRIVATE_REVIEWED_IDS
+python3 scripts/refresh-latency.py PRIVATE_LOG --verified-samples PRIVATE_REVIEWED_IDS
 ```
 
 The analyzer excludes diagnostic redraws, small updates such as status-bar clocks, failed input, activity changes, and ANRs. It requires reviewed samples for a performance comparison. Save a filtered logcat snapshot after the natural frame and before capture so that logcat's repeated-line suppression does not discard timing data. Multiple snapshots are deduplicated by original log line and sorted.
 
 ```sh
-python3 android/refresh-latency.py PRIVATE_SESSION_LOG PRIVATE_BENCH/*.logcat.txt --verified-samples PRIVATE_REVIEWED_IDS
+python3 scripts/refresh-latency.py PRIVATE_SESSION_LOG PRIVATE_BENCH/*.logcat.txt --verified-samples PRIVATE_REVIEWED_IDS
 ```
 
 Full refresh waits for the panel driver inside post. Damage refresh returns asynchronously. Compare `submit_ms` with the wait subtracted and report `post_return_ms` and `wait_ioctl_ms` separately. Physical panel completion, ghosting, and flashing require observation of the device.
@@ -41,7 +41,7 @@ Full refresh waits for the panel driver inside post. Damage refresh returns asyn
 
 The first two 416 MiB trials exited before the first frame, with cgroup peaks of 405,315,584 and 402,554,880 bytes and zero limit hits or OOM kills. The second used a confirmed Binder wake lock and a 180-second wall-clock deadline. During startup, the app had read over 3 GB and its main thread was observed in `filemap_fault`. The native wake helper holds the virtual screen for up to 600 seconds, and Binder releases the token if the helper dies.
 
-Buffered loop devices can retain both cached image pages and cached guest-file pages. `kindle_loop_cache` validates the device and image inode, zero offset, and whole-file range before using `mincore` to inspect residency. `--direct` changes I/O only on a verified loop device and drops that image's outer cache. Use `ANDROID_TEST_DIRECT_IO=inspect` to inspect, `=1` to require direct I/O, or `=0` to disable it. Automatic mode uses the static helper outside preload if available. Explicit direct I/O fails if the helper or device support is missing. The [loop integration test](../android/tests/integration/loop-io-test.sh) requires root and an isolated mount environment and allocates its own temporary image and loop.
+Buffered loop devices can retain both cached image pages and cached guest-file pages. `kindle_loop_cache` validates the device and image inode, zero offset, and whole-file range before using `mincore` to inspect residency. `--direct` changes I/O only on a verified loop device and drops that image's outer cache. Use `ANDROID_TEST_DIRECT_IO=inspect` to inspect, `=1` to require direct I/O, or `=0` to disable it. Automatic mode uses the static helper outside preload if available. Explicit direct I/O fails if the helper or device support is missing. The [loop integration test](../tests/integration/loop-io-test.sh) requires root and an isolated mount environment and allocates its own temporary image and loop.
 
 At 416 MiB, the first direct-I/O trial reclaimed 3,989,504 and 26,636,288 bytes of outer cache. A verified bookshelf appeared at 58.766 s, with a peak of 435,789,824 bytes and zero limit hits or OOM kills. Opening a book later led to a SegmentService ANR and black capture, so the run supplied no page-turn sample. During diagnosis there were 315 limit hits and an eight-second window with about 39% I/O wait and 46% kernel time. See [OPT-011](optimizations/011-loop-direct-io.md) for interpretation.
 

@@ -24,12 +24,12 @@ Build the Android targets, including the ramdisk, before packaging:
 make -j6 ramdisk kindle_reader_controls kindle_framework_probe libinputflinger gralloc.kindle
 ```
 
-`android/package-runtime-on-build-host.sh` refuses a stale generated init file and includes the controls jar. Install the resulting runtime kit with the stopped-device runtime installer described in [android/README.md](../android/README.md). Keep the existing accepted system-image backup before another update.
+`scripts/package-runtime-on-build-host.sh` refuses a stale generated init file and includes the controls jar. Install the resulting runtime kit with the stopped-device runtime installer described in [docs/build-from-source.md](build-from-source.md). Keep the existing accepted system-image backup before another update.
 
 Create a host package on the Mac:
 
 ```sh
-android/package-reader-host.sh android/private/release
+scripts/package-reader-host.sh private/release
 ```
 
 On the stopped Kindle, first verify reader-host-update.sha256, then extract reader-host-update.tgz into /mnt/base-us/android and verify READER_SHA256SUMS. Do not replace host scripts during an active session. The archive contains the home entry as reader-home.sh; extraction alone does not make it clickable.

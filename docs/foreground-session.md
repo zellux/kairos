@@ -18,7 +18,7 @@ The foreground trial required KOReader to be stopped and the device owner to be 
 
 ## Input ownership
 
-- The [EventHub patch](../android/patches/frameworks/native/0004-eventhub-container-exclusive-input.patch) grabs the device as soon as it opens it in container mode, identified by `/.android_container`. A failed EVIOCGRAB rejects the device.
+- The [EventHub patch](../patches/frameworks/native/0004-eventhub-container-exclusive-input.patch) grabs the device as soon as it opens it in container mode, identified by `/.android_container`. A failed EVIOCGRAB rejects the device.
 - Closing the EventHub descriptor releases the grab, including after a crash.
 - The container starts without input devices. After boot, the session creates private `event1` with mode 0660 and ownership root:input. EventHub opens it via inotify. Kindle powerd retains `event0`, the power key.
 - Before pausing the native interface, the host runs `kindle-input-test --expect-held`. The command opens the device and requires EVIOCGRAB to return EBUSY. It neither reads nor injects events.
@@ -62,4 +62,4 @@ The earlier KOReader failure may have involved an hwtcon marker or panel state. 
 
 ## Offline regression
 
-Run `sh android/tests/foreground-recovery-test.sh` on Linux without root. The test uses temporary processes for Xorg and awesome and stubs Android, panel, and power operations. It covers ordered and repeatable full recovery, retry after a failed Android stop, retry after a failed pixel restore, partial entry, and refusal to act on a stale session whose lock has changed ownership.
+Run `sh tests/foreground-recovery-test.sh` on Linux without root. The test uses temporary processes for Xorg and awesome and stubs Android, panel, and power operations. It covers ordered and repeatable full recovery, retry after a failed Android stop, retry after a failed pixel restore, partial entry, and refusal to act on a stale session whose lock has changed ownership.

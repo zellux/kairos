@@ -30,23 +30,23 @@ Orion Viewer 0.97.4 (official F-Droid ARMv7 build, code 2503) is installed along
 
 ## Startup screen release
 
-The latest clean package set is `android/private/kairos-startup-release-20261029/`. The runtime is 7,668,177 bytes, SHA-256 `f22c8d190b2c35f26b939b6643c1125f8a59a826a6639946d93913e4d6658cc5`; the host is 66,501 bytes, SHA-256 `fb081a712681366c3c1579d71d4d7ce8f0605e1664c4fcd1e40aca2b968f5b8e`. Runtime UI source is `6b7bad5`, matching host/test source through `96c0db9`, with 38/51 manifest entries verified. The APK, accepted ART/boot/AOT and portrait Library cover are unchanged.
+The latest clean package set is `private/kairos-startup-release-20261029/`. The runtime is 7,668,177 bytes, SHA-256 `f22c8d190b2c35f26b939b6643c1125f8a59a826a6639946d93913e4d6658cc5`; the host is 66,501 bytes, SHA-256 `fb081a712681366c3c1579d71d4d7ce8f0605e1664c4fcd1e40aca2b968f5b8e`. Runtime UI source is `6b7bad5`, matching host/test source through `96c0db9`, with 38/51 manifest entries verified. The APK, accepted ART/boot/AOT and portrait Library cover are unchanged.
 
 Kairos now displays a larger logo and serif wordmark, a thin monochrome progress track, three milestone nodes and a capsule Cancel. Actual bootstrap phases advance the display without percentage estimates, animation or a timed completion delay. It appears at the existing controls/display handoff; earlier Android boot waiting is unchanged. Actual virtual View stages, Continue, cancellation and recovery passed. The owner still needs to review physical startup appearance. [OPT-046](optimizations/046-kairos-startup-progress.md) separates natural boot timings, diagnostic previews, package identities and limitations.
 
 ## Native cover proportions
 
-The prior cover-layout package set is `android/private/kairos-cover-layout-release-20261029/`, pairing the unchanged UI runtime with the 65,785-byte host package, SHA-256 `e8cfe0d9450b67a851eeb1c91be897a57c86fb3e048c4016311b301084f97fdd` (source through `7cf087d`). All 50 host entries verify. The native cover now follows WeRead's portrait frame, margins and bottom name; the folded-page mark scales uniformly. Both images remain 300 by 400 and share the same strong-ink outer bounds. The Android logo resource is unchanged. The installed Scriptlet and native catalog resolve to `/mnt/us/android/kairos-icon-14085c138a41b3f0.png`. Owner-visible comparison is pending; [OPT-045](optimizations/045-kairos-native-cover-layout.md) records geometry, packaging and deployment. Earlier host checkpoints below are retained for reference.
+The prior cover-layout package set is `private/kairos-cover-layout-release-20261029/`, pairing the unchanged UI runtime with the 65,785-byte host package, SHA-256 `e8cfe0d9450b67a851eeb1c91be897a57c86fb3e048c4016311b301084f97fdd` (source through `7cf087d`). All 50 host entries verify. The native cover now follows WeRead's portrait frame, margins and bottom name; the folded-page mark scales uniformly. Both images remain 300 by 400 and share the same strong-ink outer bounds. The Android logo resource is unchanged. The installed Scriptlet and native catalog resolve to `/mnt/us/android/kairos-icon-14085c138a41b3f0.png`. Owner-visible comparison is pending; [OPT-045](optimizations/045-kairos-native-cover-layout.md) records geometry, packaging and deployment. Earlier host checkpoints below are retained for reference.
 
 ## Native Library cover hotfix
 
-The prior cache-fix package set is `android/private/kairos-cover-release-20261029/`. Runtime-update.tgz is unchanged from the UI candidate below. The host-only update is 60,788 bytes, SHA-256 `d069d21c9ff4d961026ecf11d9d365c3e98f3b326634778437a7f761acf5ce2a`, source through `416aece`, with 50 verified manifest entries. The previous UI host kit is retained below as its own checkpoint.
+The prior cache-fix package set is `private/kairos-cover-release-20261029/`. Runtime-update.tgz is unchanged from the UI candidate below. The host-only update is 60,788 bytes, SHA-256 `d069d21c9ff4d961026ecf11d9d365c3e98f3b326634778437a7f761acf5ce2a`, source through `416aece`, with 50 verified manifest entries. The previous UI host kit is retained below as its own checkpoint.
 
 The owner reported the old native Library cover despite the updated PNG. The exporter/packager now give each PNG a content-versioned native path, and the installer modifies an existing owned Scriptlet in place so native indexing can replace its old metadata. Both the installed entry and the catalog now reference `/mnt/us/android/kairos-icon-ea9df7e10e68d4e2.png`. The original PNG bytes and Android runtime did not change. Device file/catalog checks pass; on 2026-10-29 the owner confirmed the new folded-page K is visible in native Library. [OPT-044](optimizations/044-kairos-native-cover-key.md) records the failed automatic refresh and the fix.
 
 ## Current UI candidate packages
 
-The clean local directory `android/private/kairos-ui-release-20261029/` contains only these four package/checksum files. Runtime and host source correspond to `06b5719` (UI implementation `bfc3ddd`, catalog `c30a133`, window formats `79b1f40`); later commits record results without changing those artifacts.
+The clean local directory `private/kairos-ui-release-20261029/` contains only these four package/checksum files. Runtime and host source correspond to `06b5719` (UI implementation `bfc3ddd`, catalog `c30a133`, window formats `79b1f40`); later commits record results without changing those artifacts.
 
 | Package | Bytes | SHA-256 |
 |---|---:|---|
@@ -65,7 +65,7 @@ Final installed-package trial `ui-profile-final-navigation.WBPaqW` selected WeRe
 
 ## Previous clean candidate packages
 
-The earlier clean local directory `android/private/kairos-release-20261029/` retains these packages and their external SHA-256 files, with no debug images or user data. Rebuild with the runtime/host packagers; install the runtime only while stopped, then verify host files and the owned entry as described below. Those earlier runtime and host artifacts correspond to `55856cc` and `74c3c57`, respectively; they are preserved as the previous checkpoint.
+The earlier clean local directory `private/kairos-release-20261029/` retains these packages and their external SHA-256 files, with no debug images or user data. Rebuild with the runtime/host packagers; install the runtime only while stopped, then verify host files and the owned entry as described below. Those earlier runtime and host artifacts correspond to `55856cc` and `74c3c57`, respectively; they are preserved as the previous checkpoint.
 
 | Package | Bytes | SHA-256 |
 |---|---:|---|

@@ -27,7 +27,7 @@ Kairos is an unreleased **0.1 development build**. Treat prebuilt bundles as exp
 - **Paperwhite 5 / M2L3EK bring-up (headless on device):** Split-storage `install-prebuilt.sh` into `/var/local/kairos` + `/mnt/base-us/android`, 32-bit Binder v7 container start (`init`/`logd`/`servicemanager`), Linux 4.9 `memfd` `F_SEAL_WRITE` fallback (`kindle_memfd_test`), offscreen software EGL/GLES + 1236×1648 `Y8` `gralloc.kindle.so` query (`kindle_graphics_test`), private `slirp4netns` networking, and full Android `sys.boot_completed=1` headless boot with 21 rendered frames at a 160 MiB cgroup budget. Physical foreground touch/display handoff and WeRead reading on M2L3EK remain pending.
 - **Orion Viewer (`0.97.4`, ARMv7) (virtual/headless):** Installation, data retention, virtual-display PDF rendering, page cycling, and return. Physical reading remains pending.
 - **Kairos App Manager (virtual/headless):** APK inbox inspection, install/cancel/update/downgrade/uninstall, private data retention across updates, and per-app storage reporting. Manual USB copy/eject ergonomics remain separate.
-- **Isolation and recovery (host + device):** Private mount/PID/UTS/IPC/network namespaces (`slirp4netns`), memory cgroup budget preserving a host reserve (64 MiB on 1 GiB devices, 32 MiB on 512 MiB devices), watchdog recovery after owner loss, and offline installer checks (`android/tests/test_prebuilt_install.py`).
+- **Isolation and recovery (host + device):** Private mount/PID/UTS/IPC/network namespaces (`slirp4netns`), memory cgroup budget preserving a host reserve (64 MiB on 1 GiB devices, 32 MiB on 512 MiB devices), watchdog recovery after owner loss, and offline installer checks (`tests/test_prebuilt_install.py`).
 
 ### Untested scenarios and known limitations
 
