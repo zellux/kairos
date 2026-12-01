@@ -1,18 +1,40 @@
 #!/bin/sh
-# Assemble a self-contained Kairos 0.1 prebuilt release bundle for Kindle Colorsoft.
+# Assemble a self-contained Kairos 0.1 prebuilt release bundle for a Kindle target.
 # Runs on the developer machine; pulls fresh AOSP outputs from the build host and
 # packages local host scripts/assets alongside pinned slirp4netns.
 #
-#   android/package-prebuilt-release.sh OUTPUT_DIRECTORY [build-host]
+#   android/package-prebuilt-release.sh [--allow-dirty] [--target colorsoft|pw5] OUTPUT_DIRECTORY [build-host]
 set -eu
 
 ALLOW_DIRTY=0
-if [ "${1:-}" = --allow-dirty ]; then
-    ALLOW_DIRTY=1
-    shift
-fi
+TARGET=colorsoft
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --allow-dirty) ALLOW_DIRTY=1; shift ;;
+        --target)
+            [ "$#" -ge 2 ] || { echo 'Missing value for --target' >&2; exit 1; }
+            TARGET=$2
+            shift 2 ;;
+        --*) echo "Unknown option: $1" >&2; exit 1 ;;
+        *) break ;;
+    esac
+done
 
-OUT=${1:?usage: package-prebuilt-release.sh [--allow-dirty] OUTPUT_DIRECTORY [build-host]}
+case "$TARGET" in
+    colorsoft)
+        PRODUCT_NAME=kindle
+        PKG_DIR=pkg
+        TARGET_DESC='Kindle Colorsoft (SeaBreeze/Bellatrix4, 1272x1696, armv7l, firmware 5.19.5, kernel 5.15.41-lab126)'
+        ;;
+    pw5)
+        PRODUCT_NAME=kindle_pw5
+        PKG_DIR=pkg-pw5
+        TARGET_DESC='Kindle Paperwhite 5 (M2L3EK/Malbec/Bellatrix, 1236x1648, armv7l, firmware 5.19.2, kernel 4.9.77-lab126)'
+        ;;
+    *) echo "Unsupported --target: $TARGET (expected colorsoft or pw5)" >&2; exit 1 ;;
+esac
+
+OUT=${1:?usage: package-prebuilt-release.sh [--allow-dirty] [--target colorsoft|pw5] OUTPUT_DIRECTORY [build-host]}
 HOST=${2:-${KAIROS_BUILD_HOST:?Set KAIROS_BUILD_HOST or pass a build host}}
 
 SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
@@ -28,18 +50,18 @@ fi
 
 COMMIT_FULL=$(git -C "$REPO_ROOT" rev-parse HEAD)
 COMMIT_SHORT=$(git -C "$REPO_ROOT" rev-parse --short=7 HEAD)
-BUNDLE_NAME="kairos-0.1-dev-${COMMIT_SHORT}-colorsoft"
+BUNDLE_NAME="kairos-0.1-dev-${COMMIT_SHORT}-${TARGET}"
 
 mkdir -p "$OUT"
 OUT=$(CDPATH= cd "$OUT" && pwd)
 
-echo "Verifying Kairos.apk and build host outputs on $HOST..."
-ssh "$HOST" python3 - aosp/out/src/target/product/kindle/system/app/Kairos/Kairos.apk \
+echo "Verifying Kairos.apk and build host outputs on $HOST ($PRODUCT_NAME)..."
+ssh "$HOST" python3 - "aosp/out/src/target/product/$PRODUCT_NAME/system/app/Kairos/Kairos.apk" \
     <"$SCRIPT_DIR/verify-launcher-apk.py"
 
-BUILD_FINGERPRINT=$(ssh "$HOST" sh -s <<'EOF'
+BUILD_FINGERPRINT=$(ssh "$HOST" sh -s "$PRODUCT_NAME" <<'EOF'
 set -eu
-PRODUCT=$HOME/aosp/out/src/target/product/kindle
+PRODUCT=$HOME/aosp/out/src/target/product/$1
 cmp "$HOME/aosp/src/device/wereader/kindle/init.container.rc" "$PRODUCT/root/init.container.rc" || {
     echo 'Stale root/init.container.rc: rebuild ramdisk first' >&2
     exit 1
@@ -61,8 +83,8 @@ cat "$PRODUCT/build_fingerprint.txt"
 EOF
 )
 
-echo "Packaging build host images on $HOST..."
-"$SCRIPT_DIR/package-on-build-host.sh" "$HOST"
+echo "Packaging build host images on $HOST ($PRODUCT_NAME)..."
+KAIROS_PRODUCT="$PRODUCT_NAME" "$SCRIPT_DIR/package-on-build-host.sh" "$HOST"
 
 echo "Ensuring pinned slirp4netns v1.3.6 is available on $HOST..."
 if ! ssh "$HOST" sh -s "$SLIRP_SHA256" <<'EOF'
@@ -82,11 +104,11 @@ mkdir -p "$BUNDLE_DIR"
 echo "Packaging local Kindle host scripts..."
 "$SCRIPT_DIR/package-reader-host.sh" "$BUNDLE_DIR"
 
-echo "Fetching verified build artifacts from $HOST..."
-ssh "$HOST" 'tar --owner=0 --group=0 -C ~/aosp/pkg -cf - \
+echo "Fetching verified build artifacts from $HOST ($PKG_DIR)..."
+ssh "$HOST" "tar --owner=0 --group=0 -C ~/aosp/$PKG_DIR -cf - \
     root.tgz system.img.gz data.img.gz \
     container-enter kindle-input-test kindle-loop-cache kindle-launch-probe.jar \
-    SHA256SUMS images.sha256' | tar -C "$BUNDLE_DIR" -xf -
+    SHA256SUMS images.sha256" | tar -C "$BUNDLE_DIR" -xf -
 
 ssh "$HOST" 'cat ~/aosp/pkg/slirp4netns-v1.3.6/slirp4netns-armv7l' >"$BUNDLE_DIR/slirp4netns"
 chmod 0755 "$BUNDLE_DIR/slirp4netns" "$BUNDLE_DIR/container-enter" \
@@ -104,7 +126,7 @@ cat >"$BUNDLE_DIR/MANIFEST.txt" <<EOF
 Kairos prebuilt development bundle
 version: 0.1-dev
 git_commit: $COMMIT_FULL
-target_device: Kindle Colorsoft (SeaBreeze/Bellatrix4, 1272x1696, armv7l, firmware 5.19.5, kernel 5.15.41-lab126)
+target_device: $TARGET_DESC
 build_fingerprint: $BUILD_FINGERPRINT
 aosp_upstream: android-7.1.2_r39 (https://android.googlesource.com/platform/manifest)
 slirp4netns_upstream: v1.3.6 armv7l (https://github.com/rootless-containers/slirp4netns/releases/tag/v1.3.6)

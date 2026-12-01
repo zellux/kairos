@@ -1,13 +1,22 @@
 #!/bin/sh
-# Package an already completed kindle-eng build. Run locally, not on Kindle.
-# All images are read on the build host from AOSP output. userdata.img is the
-# initial build image, never the Kindle installation's populated data.img.
+# Package an already completed kindle-eng or kindle_pw5-eng build. Run locally,
+# not on Kindle. All images are read on the build host from AOSP output.
+# userdata.img is the initial build image, never the Kindle installation's
+# populated data.img.
+#
+#   KAIROS_PRODUCT=kindle|kindle_pw5 android/package-on-build-host.sh [host]
 set -e
 HOST=${1:-${KAIROS_BUILD_HOST:?Set KAIROS_BUILD_HOST or pass a build host}}
-ssh "$HOST" sh -s <<'EOF'
+PRODUCT_NAME=${KAIROS_PRODUCT:-kindle}
+case "$PRODUCT_NAME" in
+    kindle) PKG_DIR=pkg ;;
+    kindle_pw5) PKG_DIR=pkg-pw5 ;;
+    *) echo "Unsupported KAIROS_PRODUCT: $PRODUCT_NAME" >&2; exit 1 ;;
+esac
+ssh "$HOST" sh -s "$PRODUCT_NAME" "$PKG_DIR" <<'EOF'
 set -e
-PRODUCT=$HOME/aosp/out/src/target/product/kindle
-PKG=$HOME/aosp/pkg
+PRODUCT=$HOME/aosp/out/src/target/product/$1
+PKG=$HOME/aosp/$2
 mkdir -p "$PKG"
 [ -f "$PRODUCT/root/.android_container" ]
 [ -f "$PRODUCT/root/init.container.rc" ]
