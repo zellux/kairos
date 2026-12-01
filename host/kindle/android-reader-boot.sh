@@ -116,6 +116,13 @@ android_phase "$READER" boot.completed
 check_memory
 bootstrap=$(android /system/bin/sh -c '
     set -e
+    # One-time default for existing data images: allow unknown sources. The
+    # marker keeps a later owner choice in Security settings authoritative.
+    marker=/data/system/kairos-unknown-sources.default
+    if [ ! -e "$marker" ]; then
+        if settings put secure install_non_market_apps 1 >/dev/null; then touch "$marker"
+        else echo "unknown-sources default not applied; retrying next boot" >&2; fi
+    fi
     capability=$(getprop sys.kindle.bootstrap_version)
     if [ "$1" = integrated ] && [ "$capability" != 1 ]; then
         echo "Integrated bootstrap is unavailable" >&2

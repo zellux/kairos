@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kairos installs owner-supplied APKs through the stock installer, so new
+     data images allow unknown sources by default. Owners can still turn it
+     off in Security settings. -->
+<resources>
+    <bool name="def_install_non_market_apps">true</bool>
+</resources>

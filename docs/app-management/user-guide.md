@@ -8,7 +8,7 @@ Open Kairos from Kindle Library. Tap an app to read, or choose **Manage apps** f
 2. On your computer, copy a standalone `.apk` into `kairos/apks` on the Kindle USB drive. Do not copy it into `documents` or inside the Android image files. The folder is created when the new runtime starts.
 3. Eject the Kindle, disconnect USB, then open Kairos.
 4. Choose **Manage apps → Install an APK** and select the file. Use Refresh if needed.
-5. Review the app name, version, package, APK size and signing certificate. Choose Continue, then approve Android's installation dialog. Android 7 may first ask you to allow unknown sources in Security settings; Kairos does not change that setting automatically. If the first request closes after changing it, return to Kairos and choose Continue again.
+5. Review the app name, version, package, APK size and signing certificate. Choose Continue, then approve Android's installation dialog. Kairos allows unknown sources by default, so no Security settings change is needed. If you turned it off yourself, Android asks you to allow it again; if the first request closes after changing it, return to Kairos and choose Continue again.
 6. After success, open the app from its details page or return to the launcher list.
 
 Choose a build compatible with Android 7.1/API 25 and ARMv7 (or a universal APK). ARM64-only and x86 builds cannot run here. `.apks`/`.xapk` bundles, split-package sets, arbitrary subdirectories and self/system updates are not supported by this workflow. Google Play Services are not provided. Passing a package check does not establish that a particular app works well on e-ink or within the available memory.

@@ -15,6 +15,9 @@ PRODUCT_PACKAGES += Kairos
 # Removes unused stock apps; see overrides/Android.mk.
 PRODUCT_PACKAGES += KindleOverrides
 
+# Shared resource defaults; per-device overlays (DEVICE_PACKAGE_OVERLAYS) add to these.
+PRODUCT_PACKAGE_OVERLAYS += device/wereader/kindle/overlay
+
 # Container boot: the marker switches init into container mode and doubles as
 # its kernel command line; init.container.rc replaces /init.rc.
 PRODUCT_COPY_FILES += \
