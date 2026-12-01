@@ -40,6 +40,6 @@ chmod 0755 "$STAGE"/*.sh
 cd "$STAGE"
 # Explicit file arguments avoid platform-dependent checksum traversal order.
 shasum -a 256 ./*.sh ./wereader-icon.png ./kairos-icon.png ./kairos-startup*.png "./$ICON" >READER_SHA256SUMS
-COPYFILE_DISABLE=1 tar czf "$OUT/reader-host-update.tgz" ./*.sh wereader-icon.png kairos-icon.png kairos-startup*.png "$ICON" READER_SHA256SUMS
+COPYFILE_DISABLE=1 tar --uid 0 --gid 0 --uname root --gname root -czf "$OUT/reader-host-update.tgz" ./*.sh wereader-icon.png kairos-icon.png kairos-startup*.png "$ICON" READER_SHA256SUMS
 cd "$OUT"
 shasum -a 256 reader-host-update.tgz >reader-host-update.sha256
