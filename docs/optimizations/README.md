@@ -103,6 +103,7 @@ The later [OPT-070 handoff candidate](070-native-startup-handoff-gap.md) address
 | OPT-079 | [First page-turn faults](079-first-page-turn-faults.md) | Diagnostic baseline | Virtual cycle verified/restored | 2,894 forward faults: 47% odex, 19% split boot OAT, 17% fonts; ART scope corrected; no latency claim |
 | OPT-080 | [Opaque reader RGB565](080-reader-opaque-rgb565.md) | Window memory | Physical quality and recovery accepted; default on | Reader buffers 17.26 → 8.63 MB; owner reports normal display/home and similar or smoother speed |
 | OPT-081 | [Combined startup acceptance](081-combined-startup.md) | Startup | Same-artifact comparison passes | Mean 30.645 → 22.63 s, 8.015 s / 26.2% faster; same APK/runtime and fixed 384 MiB |
+| OPT-082 | [Low-RAM permissive overcommit](082-host-overcommit.md) | Host VM setting | Implemented; device pending | overcommit_memory=1 during PW5 sessions, journaled and restored on recovery |
 
 ## Before vs. after: how much faster is it?
 

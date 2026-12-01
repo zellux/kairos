@@ -35,6 +35,8 @@ class ReaderOwnerTests(unittest.TestCase):
         with (self.scripts / 'android-common.sh').open('a') as stream:
             stream.write('\n# No Android namespace is created by this fixture.\ncontainer_process() { return 1; }\n')
         self.script('android-host-ui-common.sh', 'host_ui_check() { return 0; }\n')
+        # Host-wide VM/upstart changes are covered by tests/host-memory-test.sh.
+        self.script('android-host-memory.sh', 'host_overcommit_apply() { return 0; }\n')
         self.script('android-reader-watchdog.sh', 'exit 0\n')
         self.script('busybox', '''
 if [ "$1" = flock ]; then shift; exec "$TEST_REAL_FLOCK" "$@"; fi

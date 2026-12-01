@@ -1,5 +1,6 @@
 #!/bin/sh
-# Select only a local cgroup budget; never change host VM or swap settings.
+# Select the Android cgroup budget. Host-wide VM settings held during a
+# session live in android-host-memory.sh and are restored on recovery.
 android_memory_is_lowram() {
     case "${ANDROID_MEMORY_PROFILE:-}" in
         lowram) return 0 ;;

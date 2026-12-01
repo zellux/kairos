@@ -8,6 +8,7 @@ SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
 . "$SCRIPT_DIR/android-native-startup-common.sh"
 . "$SCRIPT_DIR/android-memory-budget.sh"
 . "$SCRIPT_DIR/android-host-ui-common.sh"
+. "$SCRIPT_DIR/android-host-memory.sh"
 export A
 PROFILE=$(cat "$READER/profile")
 case "$PROFILE" in weread|kairos) ;; *) exit 1 ;; esac
@@ -50,7 +51,6 @@ if ! android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto
     echo insufficient-memory >"$READER/exit.reason"
     exit 1
 fi
-printf 'memory_mb=%s host_available_kib=%s reserve_kib=65536\n' "$budget_mb" "$available" >"$READER/memory-budget.txt"
 touch "$READER/manager.ready"
 mkdir "$RUN/framework.lock"
 FRAMEWORK=$(mktemp -d /var/local/android-framework.XXXXXX) || { rmdir "$RUN/framework.lock"; exit 1; }
@@ -59,6 +59,12 @@ echo "$FRAMEWORK" >"$RUN/framework.lock/session"
 echo "$FRAMEWORK" >"$READER/framework.session"
 cp "$READER/power.original" "$FRAMEWORK/power.original"
 lipc-set-prop com.lab126.powerd preventScreenSaver 1
+# Host-wide settings are journaled in the framework layer, whose recovery
+# restores them even if this owner dies.
+host_overcommit_apply "$FRAMEWORK"
+printf 'memory_mb=%s host_available_kib=%s reserve_kib=%s overcommit_original=%s\n' \
+    "$budget_mb" "$available" "$((reserve_mb * 1024))" \
+    "$(cat "$FRAMEWORK/overcommit.original" 2>/dev/null || echo unchanged)" >"$READER/memory-budget.txt"
 CG=/sys/fs/cgroup/memory/wereader-android-$$
 mkdir "$CG"
 echo "$CG" >"$FRAMEWORK/cgroup"

@@ -6,6 +6,8 @@ SESSION=$2
 SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
 export A
 . "$SCRIPT_DIR/android-common.sh"
+. "$SCRIPT_DIR/android-memory-budget.sh"
+. "$SCRIPT_DIR/android-host-memory.sh"
 [ ! -e "$SESSION/done" ] || exit 0
 [ -r "$RUN/framework.lock/session" ] && [ "$(cat "$RUN/framework.lock/session")" = "$SESSION" ] || exit 1
 mkdir "$SESSION/recovering" 2>/dev/null || exit 0
@@ -42,6 +44,8 @@ if [ -f "$SESSION/cgroup" ]; then
         rmdir "$cg"
     fi
 fi
+# Restore host-wide settings only after the container's memory is released.
+host_overcommit_restore "$SESSION"
 if [ -f "$SESSION/power.original" ]; then
     lipc-set-prop com.lab126.powerd preventScreenSaver "$(cat "$SESSION/power.original")"
 fi
