@@ -11,17 +11,40 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-static int open_touch(void) {
+#define BITS_PER_LONG (sizeof(unsigned long) * 8)
+#define NLONGS(max_bit) (((max_bit) / BITS_PER_LONG) + 1)
+
+static int has_bit(const unsigned long *bits, size_t count, unsigned int bit) {
+    size_t idx = bit / BITS_PER_LONG;
+    return idx < count && (bits[idx] & (1UL << (bit % BITS_PER_LONG))) != 0;
+}
+
+static int open_touch(char *name_out, size_t name_len,
+                      struct input_absinfo *x_out, struct input_absinfo *y_out) {
     int fd = open("/dev/input/event1", O_RDONLY | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0) return -1;
     char name[128] = {0};
+    unsigned long ev_bits[NLONGS(EV_MAX)] = {0};
+    unsigned long abs_bits[NLONGS(ABS_MAX)] = {0};
     struct stat st;
+    struct input_absinfo x, y;
     if (fstat(fd, &st) || !S_ISCHR(st.st_mode) ||
-        ioctl(fd, EVIOCGNAME(sizeof(name) - 1), name) < 0 || strcmp(name, "pt_mt")) {
+        ioctl(fd, EVIOCGNAME(sizeof(name) - 1), name) < 0 || !name[0] ||
+        ioctl(fd, EVIOCGBIT(0, sizeof(ev_bits)), ev_bits) < 0 ||
+        !has_bit(ev_bits, NLONGS(EV_MAX), EV_ABS) ||
+        ioctl(fd, EVIOCGBIT(EV_ABS, sizeof(abs_bits)), abs_bits) < 0 ||
+        !has_bit(abs_bits, NLONGS(ABS_MAX), ABS_MT_POSITION_X) ||
+        !has_bit(abs_bits, NLONGS(ABS_MAX), ABS_MT_POSITION_Y) ||
+        ioctl(fd, EVIOCGABS(ABS_MT_POSITION_X), &x) ||
+        ioctl(fd, EVIOCGABS(ABS_MT_POSITION_Y), &y) ||
+        x.maximum <= x.minimum || y.maximum <= y.minimum) {
         close(fd);
         errno = ENODEV;
         return -1;
     }
+    if (name_out && name_len) snprintf(name_out, name_len, "%s", name);
+    if (x_out) *x_out = x;
+    if (y_out) *y_out = y;
     return fd;
 }
 
@@ -33,7 +56,7 @@ static int receive(int fd, char expected) {
 
 static int child_probe(int inherited, int notify_fd, int release_fd) {
     close(inherited);
-    int fd = open_touch();
+    int fd = open_touch(NULL, 0, NULL, NULL);
     if (fd < 0) return 10;
     errno = 0;
     if (ioctl(fd, EVIOCGRAB, 1) != -1 || errno != EBUSY) { close(fd); return 11; }
@@ -107,13 +130,11 @@ int main(int argc, char **argv) {
         return 1;
     }
     if (geteuid()) { fputs("run as root\n", stderr); return 1; }
-    int fd = open_touch();
-    if (fd < 0) { perror("expected pt_mt touch device"); return 1; }
+    char name[128] = {0};
     struct input_absinfo x, y;
-    if (ioctl(fd, EVIOCGABS(ABS_MT_POSITION_X), &x) ||
-        ioctl(fd, EVIOCGABS(ABS_MT_POSITION_Y), &y) ||
-        x.maximum <= x.minimum || y.maximum <= y.minimum) { close(fd); return 1; }
-    printf("TOUCH_DEVICE_PASS name=pt_mt x=%d:%d y=%d:%d\n", x.minimum, x.maximum, y.minimum, y.maximum);
+    int fd = open_touch(name, sizeof(name), &x, &y);
+    if (fd < 0) { perror("expected multitouch device on /dev/input/event1"); return 1; }
+    printf("TOUCH_DEVICE_PASS name=%s x=%d:%d y=%d:%d\n", name, x.minimum, x.maximum, y.minimum, y.maximum);
     if (!strcmp(argv[1], "--exclusive-test")) return exclusive_test(fd);
     if (!strcmp(argv[1], "--expect-held")) return expect_held(fd);
     close(fd);
