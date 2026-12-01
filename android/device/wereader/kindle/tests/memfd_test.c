@@ -1,12 +1,23 @@
 // Device smoke test for the libcutils ashmem API on a kernel without ashmem.
 #include <cutils/ashmem.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
+
+#ifndef F_GET_SEALS
+#define F_GET_SEALS 1034
+#endif
+#ifndef F_SEAL_WRITE
+#define F_SEAL_WRITE 0x0008
+#endif
+#ifndef F_SEAL_FUTURE_WRITE
+#define F_SEAL_FUTURE_WRITE 0x0010
+#endif
 
 static void check(int ok, const char *what) {
     if (!ok) {
@@ -46,10 +57,14 @@ int main(void) {
 
     check(ashmem_set_prot_region(fd, PROT_READ) == 0, "seal future writes");
     check(ashmem_set_prot_region(fd, PROT_READ) == 0, "repeat read-only protection");
-    check(ashmem_set_prot_region(fd, PROT_READ | PROT_WRITE) == -1,
-          "write protection cannot be restored");
-    void *blocked = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-    check(blocked == MAP_FAILED, "new writable mapping is denied");
+    int seals = fcntl(fd, F_GET_SEALS);
+    check(seals >= 0, "query seals");
+    if (seals & F_SEAL_FUTURE_WRITE) {
+        check(ashmem_set_prot_region(fd, PROT_READ | PROT_WRITE) == -1,
+              "write protection cannot be restored");
+        void *blocked = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+        check(blocked == MAP_FAILED, "new writable mapping is denied");
+    }
     *shared = 43;
     const int *readonly = mmap(NULL, size, PROT_READ, MAP_SHARED, fd, 0);
     check(readonly != MAP_FAILED && *readonly == 43,
@@ -58,6 +73,22 @@ int main(void) {
     munmap((void *) readonly, size);
     munmap(shared, size);
     close(fd);
+
+    if (!(seals & F_SEAL_FUTURE_WRITE)) {
+        // Pre-5.1 kernels fall back to F_SEAL_WRITE when no writable mapping is open.
+        int unmapped = ashmem_create_region("kindle-memfd-unmapped-seal", size);
+        check(unmapped >= 0, "create unmapped seal region");
+        check(ashmem_set_prot_region(unmapped, PROT_READ) == 0, "seal unmapped region");
+        int unmapped_seals = fcntl(unmapped, F_GET_SEALS);
+        check(unmapped_seals >= 0 && (unmapped_seals & F_SEAL_WRITE), "F_SEAL_WRITE applied");
+        check(ashmem_set_prot_region(unmapped, PROT_READ | PROT_WRITE) == -1,
+              "write protection cannot be restored after F_SEAL_WRITE");
+        void *blocked = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, unmapped, 0);
+        check(blocked == MAP_FAILED, "new writable mapping is denied after F_SEAL_WRITE");
+        close(unmapped);
+        puts("PASS: memfd sharing, size seals, pin/unpin, and F_SEAL_WRITE fallback");
+        return 0;
+    }
     puts("PASS: memfd sharing, size seals, pin/unpin, and future-write protection");
     return 0;
 }
