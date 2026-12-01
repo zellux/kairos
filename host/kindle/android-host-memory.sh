@@ -40,6 +40,53 @@ host_overcommit_restore() {
     touch "$1/overcommit.restored"
 }
 
+host_swappiness_read() { host_swappiness_value=$(cat /proc/sys/vm/swappiness); }
+host_swappiness_write() { printf '%s\n' "$1" >/proc/sys/vm/swappiness; }
+
+host_swappiness_valid() {
+    case "$1" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ "$1" -ge 0 ] && [ "$1" -le 100 ]
+}
+
+# Low-RAM Kindles back swap with compressed in-RAM zram rather than flash.
+# Raising vm.swappiness to 100 during a low-RAM session lets cold anonymous
+# pages compress into zram before hot APK/OAT/font file cache is evicted.
+host_swappiness_target() {
+    case "${ANDROID_HOST_SWAPPINESS:-auto}" in
+        auto) if android_memory_is_lowram; then echo 100; else echo keep; fi ;;
+        keep) echo keep ;;
+        *)
+            if host_swappiness_valid "${ANDROID_HOST_SWAPPINESS}"; then
+                printf '%s\n' "${ANDROID_HOST_SWAPPINESS}"
+            else
+                echo 'ANDROID_HOST_SWAPPINESS must be auto, keep, or an integer 0..100' >&2
+                return 1
+            fi ;;
+    esac
+}
+
+host_swappiness_apply() {
+    host_swappiness_goal=$(host_swappiness_target) || return 1
+    [ "$host_swappiness_goal" != keep ] || return 0
+    host_swappiness_read || return 1
+    host_swappiness_valid "$host_swappiness_value" || return 1
+    [ "$host_swappiness_value" != "$host_swappiness_goal" ] || return 0
+    printf '%s\n' "$host_swappiness_value" >"$1/swappiness.tmp" || return 1
+    mv "$1/swappiness.tmp" "$1/swappiness.original" || return 1
+    host_swappiness_write "$host_swappiness_goal"
+}
+
+host_swappiness_restore() {
+    [ -f "$1/swappiness.original" ] || return 0
+    [ ! -e "$1/swappiness.restored" ] || return 0
+    IFS= read -r host_swappiness_original <"$1/swappiness.original" || return 1
+    host_swappiness_valid "$host_swappiness_original" || return 1
+    host_swappiness_write "$host_swappiness_original" || return 1
+    touch "$1/swappiness.restored"
+}
+
 host_initctl() { busybox timeout 60 initctl "$@"; }
 
 # KINDLE_UI=stop stops the native Java framework (cvm) and the home/library

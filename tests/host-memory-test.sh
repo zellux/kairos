@@ -46,6 +46,47 @@ echo 7 >"$T/s4/overcommit.original"
 if host_overcommit_restore "$T/s4"; then fail 'corrupt journal accepted'; fi
 echo 'PASS: overcommit is journaled, policy-gated and restored once'
 
+# Swappiness: journaled, policy-gated (100 on low-RAM, keep on standard) and
+# restored once.
+echo 60 >"$T/swappiness"
+host_swappiness_read() { IFS= read -r host_swappiness_value <"$T/swappiness"; }
+host_swappiness_write() { echo "$1" >>"$T/swap_writes"; printf '%s\n' "$1" >"$T/swappiness"; }
+
+mkdir "$T/sw1"
+( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_swappiness_apply "$T/sw1" )
+[ "$(cat "$T/swappiness")" = 100 ] && [ "$(cat "$T/sw1/swappiness.original")" = 60 ] || fail 'low-RAM swappiness apply'
+host_swappiness_restore "$T/sw1"
+host_swappiness_restore "$T/sw1"
+[ "$(cat "$T/swappiness")" = 60 ] && [ "$(tr '\n' ' ' <"$T/swap_writes")" = '100 60 ' ] || fail 'swappiness restore once'
+
+mkdir "$T/sw2"
+( export ANDROID_HOST_MEMTOTAL_KIB=1000000; host_swappiness_apply "$T/sw2" )
+[ "$(cat "$T/swappiness")" = 60 ] && [ ! -e "$T/sw2/swappiness.original" ] || fail 'standard swappiness changed'
+( export ANDROID_HOST_MEMTOTAL_KIB=1000000 ANDROID_HOST_SWAPPINESS=80; host_swappiness_apply "$T/sw2" )
+[ "$(cat "$T/swappiness")" = 80 ] && [ "$(cat "$T/sw2/swappiness.original")" = 60 ] || fail 'explicit swappiness'
+host_swappiness_restore "$T/sw2"
+[ "$(cat "$T/swappiness")" = 60 ] || fail 'explicit swappiness restore'
+
+mkdir "$T/sw3"
+( export ANDROID_HOST_MEMTOTAL_KIB=485604 ANDROID_HOST_SWAPPINESS=keep; host_swappiness_apply "$T/sw3" )
+[ ! -e "$T/sw3/swappiness.original" ] || fail 'swappiness keep changed setting'
+if ( export ANDROID_HOST_SWAPPINESS=101; host_swappiness_apply "$T/sw3" 2>/dev/null ); then fail 'swappiness >100 accepted'; fi
+if ( export ANDROID_HOST_SWAPPINESS=-1; host_swappiness_apply "$T/sw3" 2>/dev/null ); then fail 'negative swappiness accepted'; fi
+if ( export ANDROID_HOST_SWAPPINESS=bogus; host_swappiness_apply "$T/sw3" 2>/dev/null ); then fail 'bogus swappiness accepted'; fi
+
+# Already at target leaves nothing to journal or restore.
+echo 100 >"$T/swappiness"
+mkdir "$T/sw4"
+( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_swappiness_apply "$T/sw4" )
+[ ! -e "$T/sw4/swappiness.original" ] || fail 'swappiness journaled at target'
+host_swappiness_restore "$T/sw4"
+[ "$(cat "$T/swappiness")" = 100 ] || fail 'swappiness at target restored'
+
+# Corrupt swappiness journal is refused rather than written to the kernel.
+echo 200 >"$T/sw4/swappiness.original"
+if host_swappiness_restore "$T/sw4"; then fail 'corrupt swappiness journal accepted'; fi
+echo 'PASS: swappiness is journaled, policy-gated and restored once'
+
 # Kindle UI jobs: only running jobs are journaled, stopped in order and
 # restarted in reverse order, once.
 printf 'kppmainapp\nframework\n' >"$T/running"

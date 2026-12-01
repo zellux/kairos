@@ -77,6 +77,7 @@ lipc-set-prop com.lab126.powerd preventScreenSaver 1
 # Host-wide settings are journaled in the framework layer, whose recovery
 # restores them even if this owner dies.
 host_overcommit_apply "$FRAMEWORK"
+host_swappiness_apply "$FRAMEWORK"
 if [ "$ui_stop_now" = 1 ]; then
     # A Library launch keeps sh_integration_launcher inside appmgrd's process
     # group (and KPPMainApp is already paused), so leave appmgrd running there.
@@ -95,9 +96,10 @@ if [ "$ui_stop_now" = 1 ]; then
     android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" || memory_refused
     touch "$READER/manager.ready"
 fi
-printf 'memory_mb=%s host_available_kib=%s reserve_kib=%s overcommit_original=%s kindle_ui_stopped=%s\n' \
+printf 'memory_mb=%s host_available_kib=%s reserve_kib=%s overcommit_original=%s swappiness_original=%s kindle_ui_stopped=%s\n' \
     "$budget_mb" "$available" "$((reserve_mb * 1024))" \
     "$(cat "$FRAMEWORK/overcommit.original" 2>/dev/null || echo unchanged)" \
+    "$(cat "$FRAMEWORK/swappiness.original" 2>/dev/null || echo unchanged)" \
     "$(tr '\n' ',' <"$FRAMEWORK/kindle-ui.stopped" 2>/dev/null || true)" >"$READER/memory-budget.txt"
 CG=/sys/fs/cgroup/memory/wereader-android-$$
 mkdir "$CG"
