@@ -154,3 +154,22 @@ detach_images() {
 		fi
 	done
 }
+
+# The native framework job runs `chgrp -R javausers /var/local` and
+# `chmod -R g=u /var/local` on every start (/etc/upstart/framework.conf), at
+# boot and whenever a session restarts the Kindle UI. Android init then skips
+# its group-writable config as insecure, and javausers could modify root-run
+# scripts. Undo it for an install under /var/local. Never follow symlinks:
+# root/ links such as etc -> /system/etc would resolve to host paths.
+android_install_sanitize() {
+	case "$A" in /var/local/*) ;; *) return 0 ;; esac
+	find "$A" -xdev \( -type f -o -type d \) \( -perm -0020 -o -perm -0002 -o -perm -2000 \) \
+		-exec chmod g-w,o-w,g-s {} + || return 1
+	sanitize_gid=$(awk -F: '$1 == "javausers" {print $3; exit}' /etc/group)
+	case "$sanitize_gid" in ''|0|*[!0-9]*) return 0 ;; esac
+	# The original groups match the owners (root:root, system:system).
+	find "$A" -xdev \( -type f -o -type d \) -group "$sanitize_gid" |
+		while IFS= read -r sanitize_path; do
+			chgrp "$(busybox stat -c %u "$sanitize_path")" "$sanitize_path" || return 1
+		done
+}

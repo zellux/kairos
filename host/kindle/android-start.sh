@@ -36,6 +36,7 @@ esac
 # A different A spelling would invalidate the process and loop checks.
 [ "$(CDPATH= cd "$A" && pwd -P)" = "$A" ] || { echo 'A must use its canonical path' >&2; exit 1; }
 [ -c /dev/vndbinder ] || { echo '/dev/vndbinder is missing' >&2; exit 1; }
+android_install_sanitize || { echo 'could not restore install permissions' >&2; exit 1; }
 rm -f "$RUN/init.pid" "$RUN/init.identity"
 
 set -- -m -p -f -u -i --propagation private
