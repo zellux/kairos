@@ -29,7 +29,14 @@ printf '%s %s\n' "$host_pid" "$started" >"$RUN/init.identity.tmp"
 mv "$RUN/init.identity.tmp" "$RUN/init.identity"
 echo "$host_pid" >"$RUN/init.pid"
 
-mount --make-rprivate /
+# Make mounts recursively private when util-linux mount supports it; otherwise
+# fail closed unless unshare --propagation private cleared all shared tags.
+if ! mount --make-rprivate / 2>/dev/null; then
+	! busybox grep -q ' shared:' /proc/self/mountinfo || {
+		echo 'shared mounts remain and mount --make-rprivate is unavailable' >&2
+		exit 1
+	}
+fi
 # ART makes its root mount recursively slave during zygote setup. A chroot
 # directory alone is not a mountpoint and that operation fails with EINVAL.
 # Bind it inside this private namespace before adding the child mounts.

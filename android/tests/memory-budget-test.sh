@@ -41,4 +41,20 @@ for value in 1 invalid ''; do
 done
 rm "$T/memory.oom_control"
 if android_memory_oom_free "$T"; then echo 'FAIL: missing OOM state accepted'; exit 1; fi
+printf 'oom_kill_disable 0\nunder_oom 0\n' >"$T/memory.oom_control"
+android_memory_oom_free "$T"
+printf 'oom_kill_disable 0\nunder_oom 1\n' >"$T/memory.oom_control"
+if android_memory_oom_free "$T"; then echo 'FAIL: under_oom=1 accepted on Linux 4.9 memcg'; exit 1; fi
 echo 'PASS: reader minimum preserves host reserve and OOM checks fail closed'
+
+# 512 MiB device profile (Paperwhite 5 / Malbec) preserves 32 MiB host reserve.
+ANDROID_HOST_MEMTOTAL_KIB=485604 android_memory_budget --boot 208904 auto
+[ "$budget_mb" = 160 ] && [ "$memory_limit" = 167772160 ]
+ANDROID_HOST_MEMTOTAL_KIB=485604 android_memory_budget --boot 240000 auto
+[ "$budget_mb" = 192 ] && [ "$memory_limit" = 201326592 ]
+ANDROID_HOST_MEMTOTAL_KIB=485604 android_reader_memory_budget 208904 auto
+[ "$budget_mb" = 160 ]
+if ANDROID_HOST_MEMTOTAL_KIB=485604 android_reader_memory_budget 180000 auto; then
+    echo 'FAIL: low-RAM reader below 160 MiB accepted'; exit 1
+fi
+echo 'PASS: low-RAM 512 MiB profile enforces 32 MiB reserve and 160 MiB reader minimum'

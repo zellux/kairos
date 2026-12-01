@@ -59,7 +59,11 @@ wait_prop() {
     return 1
 }
 check_memory() {
-    [ "$(awk '$1=="oom_kill" {print $2}' "$CG/memory.oom_control")" = 0 ]
+    if grep -q '^oom_kill[[:space:]]' "$CG/memory.oom_control"; then
+        [ "$(awk '$1=="oom_kill" {print $2}' "$CG/memory.oom_control")" = 0 ]
+    else
+        [ "$(awk '$1=="under_oom" {print $2}' "$CG/memory.oom_control")" = 0 ]
+    fi
 }
 printf 'boot_random=%s\nfonts_random=%s\nrgb565=%s\n' "$BOOT_RANDOM" "$FONTS_RANDOM" "$RGB565" >"$READER/reading-experiment-profile.txt"
 progress 'Starting Android' container.start

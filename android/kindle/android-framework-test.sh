@@ -65,8 +65,7 @@ echo "$CG" >"$SESSION/cgroup"
 # memory.failcnt counts limit hits, including successful reclaim. Reject OOM
 # kills instead; keep the raw limit-hit count visible in results and logs.
 check_memory() {
-    kills=$(busybox awk '$1 == "oom_kill" {print $2}' "$CG/memory.oom_control")
-    [ "$kills" = 0 ] || { echo "Android cgroup OOM kills: ${kills:-unavailable}" >&2; return 1; }
+    android_memory_oom_free "$CG" || { echo 'Android cgroup OOM failure or unavailable oom_control' >&2; return 1; }
 }
 echo "$memory_limit" >"$CG/memory.limit_in_bytes"
 if [ -e "$CG/memory.memsw.limit_in_bytes" ]; then

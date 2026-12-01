@@ -126,18 +126,31 @@ fb_geometry() {
 	FB_BYTES=$((FB_STRIDE * FB_HEIGHT))
 }
 
+image_backing_matches() {
+	backing_path=$1
+	target_image=$2
+	[ "$backing_path" = "$target_image" ] && return 0
+	# On Linux 4.9, a loop created inside a private mount namespace that later
+	# exits can report its backing_file relative to the backing mount's root
+	# (e.g. /android/system.img for /mnt/base-us/android/system.img).
+	case "$target_image" in
+	/mnt/base-us/*)
+		[ "$backing_path" = "${target_image#/mnt/base-us}" ] && return 0 ;;
+	esac
+	return 1
+}
+
 detach_images() {
 	# Match the full backing filename, never a substring or a host loop device.
 	for loop_file in /sys/block/loop*/loop/backing_file; do
 		[ -r "$loop_file" ] || continue
 		IFS= read -r backing <"$loop_file" || continue
-		case "$backing" in
-		"$IMAGES/system.img"|"$IMAGES/data.img")
+		if image_backing_matches "$backing" "$IMAGES/system.img" ||
+			image_backing_matches "$backing" "$IMAGES/data.img"; then
 			loop_name=${loop_file#/sys/block/}
 			loop_name=${loop_name%%/*}
 			loop_dev=$(loop_device_path "$loop_name") || loop_dev="/dev/$loop_name"
 			busybox losetup -d "$loop_dev" || return 1
-			;;
-		esac
+		fi
 	done
 }
