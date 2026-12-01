@@ -104,6 +104,12 @@ reader_return_home() {
     [ -e "$READER/foreground.active" ] || return 0
     # Returning while asleep must not wake the device or replace its screensaver.
     [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
+    # A restarted native UI opens its home screen itself.
+    if [ -r "$READER/framework.session" ]; then
+        reader_fw_home=$(cat "$READER/framework.session")
+        [ ! -e "$reader_fw_home/kindle-ui.restored" ] ||
+            [ ! -s "$reader_fw_home/kindle-ui.stopped" ] || return 0
+    fi
     busybox timeout 5 lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home
 }
 reader_start_busy() { [ -d "$RUN/lock" ]; }

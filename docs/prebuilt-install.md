@@ -28,6 +28,7 @@ Kairos is an unreleased **0.1 development build**. Treat prebuilt bundles as exp
 - **Orion Viewer (`0.97.4`, ARMv7) (virtual/headless):** Installation, data retention, virtual-display PDF rendering, page cycling, and return. Physical reading remains pending.
 - **Kairos App Manager (virtual/headless):** APK inbox inspection, install/cancel/update/downgrade/uninstall, private data retention across updates, and per-app storage reporting. Manual USB copy/eject ergonomics remain separate.
 - **Isolation and recovery (host + device):** Private mount/PID/UTS/IPC/network namespaces (`slirp4netns`), memory cgroup budget preserving a host reserve (64 MiB on 1 GiB devices, 32 MiB on 512 MiB devices), watchdog recovery after owner loss, and offline installer checks (`tests/test_prebuilt_install.py`).
+- **512 MiB host memory (Paperwhite 5):** While Android runs, the session sets `vm.overcommit_memory=1` (`ANDROID_HOST_OVERCOMMIT=auto|always|keep`) and stops the native `framework` (cvm) and `kppmainapp` upstart jobs (`KINDLE_UI=auto|stop|keep`). Both default to on for 512 MiB devices and off otherwise; recovery restarts the jobs and restores the original overcommit value.
 
 ### Untested scenarios and known limitations
 

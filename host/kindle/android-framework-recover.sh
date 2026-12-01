@@ -44,7 +44,9 @@ if [ -f "$SESSION/cgroup" ]; then
         rmdir "$cg"
     fi
 fi
-# Restore host-wide settings only after the container's memory is released.
+# Restore host-wide state only after the container's memory is released.
+# The foreground layer has already resumed Xorg/awesome before this runs.
+host_kindle_ui_restore "$SESSION"
 host_overcommit_restore "$SESSION"
 if [ -f "$SESSION/power.original" ]; then
     lipc-set-prop com.lab126.powerd preventScreenSaver "$(cat "$SESSION/power.original")"

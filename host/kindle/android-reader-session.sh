@@ -62,9 +62,23 @@ lipc-set-prop com.lab126.powerd preventScreenSaver 1
 # Host-wide settings are journaled in the framework layer, whose recovery
 # restores them even if this owner dies.
 host_overcommit_apply "$FRAMEWORK"
-printf 'memory_mb=%s host_available_kib=%s reserve_kib=%s overcommit_original=%s\n' \
+host_kindle_ui_stop "$FRAMEWORK"
+if host_kindle_ui_stopped "$FRAMEWORK"; then
+    # Re-admit with the memory the native UI released, never below the
+    # budget already admitted. The host reserve is unchanged.
+    admitted_mb=$budget_mb
+    admitted_available=$available
+    available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+    if ! android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" 2>/dev/null ||
+            [ "$budget_mb" -lt "$admitted_mb" ]; then
+        available=$admitted_available
+        android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}"
+    fi
+fi
+printf 'memory_mb=%s host_available_kib=%s reserve_kib=%s overcommit_original=%s kindle_ui_stopped=%s\n' \
     "$budget_mb" "$available" "$((reserve_mb * 1024))" \
-    "$(cat "$FRAMEWORK/overcommit.original" 2>/dev/null || echo unchanged)" >"$READER/memory-budget.txt"
+    "$(cat "$FRAMEWORK/overcommit.original" 2>/dev/null || echo unchanged)" \
+    "$(tr '\n' ',' <"$FRAMEWORK/kindle-ui.stopped" 2>/dev/null || true)" >"$READER/memory-budget.txt"
 CG=/sys/fs/cgroup/memory/wereader-android-$$
 mkdir "$CG"
 echo "$CG" >"$FRAMEWORK/cgroup"

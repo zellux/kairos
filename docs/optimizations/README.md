@@ -104,6 +104,7 @@ The later [OPT-070 handoff candidate](070-native-startup-handoff-gap.md) address
 | OPT-080 | [Opaque reader RGB565](080-reader-opaque-rgb565.md) | Window memory | Physical quality and recovery accepted; default on | Reader buffers 17.26 → 8.63 MB; owner reports normal display/home and similar or smoother speed |
 | OPT-081 | [Combined startup acceptance](081-combined-startup.md) | Startup | Same-artifact comparison passes | Mean 30.645 → 22.63 s, 8.015 s / 26.2% faster; same APK/runtime and fixed 384 MiB |
 | OPT-082 | [Low-RAM permissive overcommit](082-host-overcommit.md) | Host VM setting | Implemented; device pending | overcommit_memory=1 during PW5 sessions, journaled and restored on recovery |
+| OPT-083 | [Stop native Kindle UI](083-kindle-ui-stop.md) | Host memory | Implemented; device pending | Stop framework (cvm) and kppmainapp on PW5; re-admit budget; restart on recovery |
 
 ## Before vs. after: how much faster is it?
 
