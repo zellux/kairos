@@ -99,4 +99,77 @@ host_kindle_ui_restore "$T/u5"
 mkdir "$T/u6"
 echo sshd >"$T/u6/kindle-ui.stopped"
 if host_kindle_ui_restore "$T/u6"; then fail 'unknown job accepted'; fi
-echo 'PASS: Kindle UI jobs are journaled, restarted in reverse order and retried'
+
+# Non-Library starts also stop appmgrd first and restore appmgrd before
+# framework and kppmainapp; keep-appmgrd preserves appmgrd for Library starts.
+printf 'appmgrd\nkppmainapp\nframework\n' >"$T/running"
+mkdir "$T/u7" "$T/u8"
+( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_kindle_ui_stop "$T/u7" )
+[ "$(tr '\n' ' ' <"$T/u7/kindle-ui.stopped")" = 'appmgrd kppmainapp framework ' ] &&
+    [ ! -s "$T/running" ] || fail 'ui stop with appmgrd'
+: >"$T/initctl"
+host_kindle_ui_restore "$T/u7"
+[ "$(grep '^start' "$T/initctl" | tr '\n' ' ')" = 'start appmgrd start framework start kppmainapp ' ] ||
+    fail 'restore order with appmgrd'
+( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_kindle_ui_stop "$T/u8" keep-appmgrd )
+[ "$(tr '\n' ' ' <"$T/u8/kindle-ui.stopped")" = 'kppmainapp framework ' ] &&
+    [ "$(cat "$T/running")" = appmgrd ] || fail 'keep-appmgrd stop'
+: >"$T/initctl"
+host_kindle_ui_restore "$T/u8"
+[ "$(grep '^start' "$T/initctl" | tr '\n' ' ')" = 'start framework start kppmainapp ' ] ||
+    fail 'keep-appmgrd restore order'
+if ( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_kindle_ui_stop "$T/u9" bogus 2>/dev/null ); then
+    fail 'invalid ui stop option'
+fi
+echo 'PASS: Kindle UI jobs are journaled, restarted in canonical order and retried'
+
+# reader_return_home waits for frameworkStarted=1 after a UI restart before
+# requesting home, and never wakes a sleeping Kindle.
+A=$T/android
+mkdir -p "$A" "$T/reader" "$T/fw" "$T/bin"
+printf '%s\n' "$T/fw" >"$T/reader/framework.session"
+printf 'kppmainapp\nframework\n' >"$T/fw/kindle-ui.stopped"
+cat >"$T/bin/busybox" <<'EOF'
+#!/bin/sh
+[ "$1" = timeout ] && shift 2
+exec "$@"
+EOF
+cat >"$T/bin/sleep" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+cat >"$T/bin/lipc-get-prop" <<EOF
+#!/bin/sh
+if [ "\$1" = com.lab126.powerd ] && [ "\$2" = state ]; then
+    cat "$T/power"
+    exit 0
+fi
+if [ "\$1" = com.lab126.kaf ] && [ "\$2" = frameworkStarted ]; then
+    n=\$(( \$(cat "$T/fs_calls") + 1 ))
+    echo "\$n" >"$T/fs_calls"
+    if [ "\$n" -lt 3 ]; then echo 0; else echo 1; fi
+    exit 0
+fi
+exit 1
+EOF
+cat >"$T/bin/lipc-set-prop" <<EOF
+#!/bin/sh
+echo "\$*" >>"$T/home_calls"
+EOF
+chmod 0755 "$T/bin/busybox" "$T/bin/sleep" "$T/bin/lipc-get-prop" "$T/bin/lipc-set-prop"
+. "$DIR/android-common.sh"
+. "$DIR/android-reader-common.sh"
+READER=$T/reader
+echo 0 >"$T/fs_calls"
+echo active >"$T/power"
+: >"$T/home_calls"
+( PATH="$T/bin:$PATH"; reader_return_home )
+[ "$(cat "$T/fs_calls")" = 3 ] &&
+    [ "$(cat "$T/home_calls")" = 'com.lab126.appmgrd start app://com.lab126.booklet.home' ] ||
+    fail 'return home waited for frameworkStarted'
+echo 0 >"$T/fs_calls"
+echo screenSaver >"$T/power"
+: >"$T/home_calls"
+( PATH="$T/bin:$PATH"; reader_return_home )
+[ ! -s "$T/home_calls" ] || fail 'return home woke sleeping device'
+echo 'PASS: reader_return_home waits for frameworkStarted and respects sleep'

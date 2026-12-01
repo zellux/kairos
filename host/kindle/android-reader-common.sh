@@ -102,24 +102,31 @@ reader_recover_framework() { "$SCRIPT_DIR/android-framework-recover.sh" "$A" "$1
 reader_restore_power() { lipc-set-prop com.lab126.powerd preventScreenSaver "$(cat "$1/power.original")"; }
 reader_return_home() {
     # A restarted native UI does not draw home by itself (observed on PW5), and
-    # appmgrd may refuse the request until the restarted framework is up. This
-    # applies even if Android never reached the foreground.
-    reader_home_tries=1
+    # appmgrd returns 0 while dropping start requests until frameworkStarted=1.
+    # This applies even if Android never reached the foreground.
+    reader_home_restarted=0
     if [ -r "$READER/framework.session" ] &&
             [ -s "$(cat "$READER/framework.session")/kindle-ui.stopped" ]; then
-        reader_home_tries=30
+        reader_home_restarted=1
     else
         [ -e "$READER/foreground.active" ] || return 0
     fi
     # Returning while asleep must not wake the device or replace its screensaver.
     [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
-    while :; do
-        busybox timeout 5 lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home &&
-            return 0
-        reader_home_tries=$((reader_home_tries - 1))
-        [ "$reader_home_tries" -gt 0 ] || return 1
-        sleep 2
-    done
+    if [ "$reader_home_restarted" = 1 ]; then
+        reader_home_tries=30
+        while :; do
+            [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
+            if [ "$(busybox timeout 5 lipc-get-prop com.lab126.kaf frameworkStarted 2>/dev/null)" = 1 ] &&
+                    busybox timeout 5 lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home; then
+                return 0
+            fi
+            reader_home_tries=$((reader_home_tries - 1))
+            [ "$reader_home_tries" -gt 0 ] || return 1
+            sleep 2
+        done
+    fi
+    busybox timeout 5 lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home
 }
 reader_start_busy() { [ -d "$RUN/lock" ]; }
 

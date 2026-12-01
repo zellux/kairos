@@ -70,7 +70,13 @@ lipc-set-prop com.lab126.powerd preventScreenSaver 1
 # restores them even if this owner dies.
 host_overcommit_apply "$FRAMEWORK"
 if [ "$ui_mode" = stop ]; then
-    host_kindle_ui_stop "$FRAMEWORK"
+    # A Library launch keeps sh_integration_launcher inside appmgrd's process
+    # group (and KPPMainApp is already paused), so leave appmgrd running there.
+    if [ -f "$READER/native.launcher" ]; then
+        host_kindle_ui_stop "$FRAMEWORK" keep-appmgrd
+    else
+        host_kindle_ui_stop "$FRAMEWORK"
+    fi
     # Count the memory the native UI released plus two thirds of free zram.
     # The host reserve is unchanged.
     available=$(android_memory_lowram_headroom)

@@ -43,9 +43,15 @@ host_overcommit_restore() {
 host_initctl() { busybox timeout 60 initctl "$@"; }
 
 # KINDLE_UI=stop stops the native Java framework (cvm) and the home/library
-# application while Android runs. Xorg and awesome stay up for the foreground
+# application while Android runs. When started outside the Library (no
+# sh_integration_launcher inside appmgrd's process group), appmgrd is stopped
+# first so it does not treat stopping KPPMainApp as a foreground crash and show
+# an Application Error dialog. Xorg and awesome stay up for the foreground
 # layer, which pauses them separately.
-HOST_KINDLE_UI_JOBS='kppmainapp framework'
+HOST_KINDLE_UI_STOP_JOBS='appmgrd kppmainapp framework'
+HOST_KINDLE_UI_STOP_KEEP_APPMGRD_JOBS='kppmainapp framework'
+HOST_KINDLE_UI_ALLOWED_JOBS='appmgrd kppmainapp framework'
+HOST_KINDLE_UI_RESTORE_JOBS='appmgrd framework kppmainapp'
 
 host_kindle_ui_mode() {
     case "${KINDLE_UI:-auto}" in
@@ -66,8 +72,13 @@ host_kindle_ui_stop() {
     host_mode=$(host_kindle_ui_mode) || return 1
     [ "$host_mode" = stop ] || return 0
     [ ! -e "$1/kindle-ui.stopped" ] || return 1
+    case "${2:-}" in
+        '') host_stop_jobs=$HOST_KINDLE_UI_STOP_JOBS ;;
+        keep-appmgrd) host_stop_jobs=$HOST_KINDLE_UI_STOP_KEEP_APPMGRD_JOBS ;;
+        *) echo "Unknown host_kindle_ui_stop option: $2" >&2; return 1 ;;
+    esac
     : >"$1/kindle-ui.stopped" || return 1
-    for host_job in $HOST_KINDLE_UI_JOBS; do
+    for host_job in $host_stop_jobs; do
         host_job_running "$host_job" || continue
         # Journal before stopping, so a failure mid-stop is still restarted.
         printf '%s\n' "$host_job" >>"$1/kindle-ui.stopped" || return 1
@@ -82,14 +93,16 @@ host_kindle_ui_restore() {
     [ -f "$1/kindle-ui.stopped" ] || return 0
     [ ! -e "$1/kindle-ui.restored" ] || return 0
     host_ui_failed=0
-    host_restore_order=
+    host_stopped_jobs=' '
     while IFS= read -r host_job; do
-        case " $HOST_KINDLE_UI_JOBS " in *" $host_job "*) ;; *) return 1 ;; esac
-        host_restore_order="$host_job $host_restore_order"
+        case " $HOST_KINDLE_UI_ALLOWED_JOBS " in *" $host_job "*) ;; *) return 1 ;; esac
+        host_stopped_jobs="$host_stopped_jobs$host_job "
     done <"$1/kindle-ui.stopped"
-    # Start in reverse stop order: framework before the home application.
-    # Attempt every job even if one fails; recovery retries the remainder.
-    for host_job in $host_restore_order; do
+    # Restore in canonical startup order: appmgrd before framework, and
+    # framework before the home application. Attempt every job even if one
+    # fails; recovery retries the remainder.
+    for host_job in $HOST_KINDLE_UI_RESTORE_JOBS; do
+        case "$host_stopped_jobs" in *" $host_job "*) ;; *) continue ;; esac
         host_job_running "$host_job" && continue
         host_initctl start "$host_job" >/dev/null || host_job_running "$host_job" || host_ui_failed=1
     done
