@@ -58,7 +58,8 @@ reader_state "$READER" requested
 if [ -n "${KAIROS_NATIVE_PID:-}" ]; then native_register "$READER"; fi
 unset KAIROS_NATIVE_PID KAIROS_NATIVE_START KAIROS_NATIVE_SHELL KAIROS_NATIVE_SHELL_START
 setsid "$SCRIPT_DIR/android-reader-session.sh" "$READER" 8>&- >"$READER/session.log" 2>&1 </dev/null &
-for n in 1 2 3 4 5; do
+# Stopping the native UI before admission can take tens of seconds.
+for n in $(seq 1 90); do
     if [ -e "$READER/manager.ready" ]; then echo "Starting $PROFILE"; exit 0; fi
     if [ -e "$READER/done" ]; then
         if [ -s "$READER/startup.error" ]; then cat "$READER/startup.error";

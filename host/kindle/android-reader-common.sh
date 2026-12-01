@@ -101,16 +101,18 @@ reader_recover_foreground() { "$SCRIPT_DIR/android-foreground-recover.sh" "$A" "
 reader_recover_framework() { "$SCRIPT_DIR/android-framework-recover.sh" "$A" "$1"; }
 reader_restore_power() { lipc-set-prop com.lab126.powerd preventScreenSaver "$(cat "$1/power.original")"; }
 reader_return_home() {
-    [ -e "$READER/foreground.active" ] || return 0
-    # Returning while asleep must not wake the device or replace its screensaver.
-    [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
     # A restarted native UI does not draw home by itself (observed on PW5), and
-    # appmgrd may refuse the request until the restarted framework is up.
+    # appmgrd may refuse the request until the restarted framework is up. This
+    # applies even if Android never reached the foreground.
     reader_home_tries=1
     if [ -r "$READER/framework.session" ] &&
             [ -s "$(cat "$READER/framework.session")/kindle-ui.stopped" ]; then
         reader_home_tries=30
+    else
+        [ -e "$READER/foreground.active" ] || return 0
     fi
+    # Returning while asleep must not wake the device or replace its screensaver.
+    [ "$(lipc-get-prop com.lab126.powerd state)" = active ] || return 0
     while :; do
         busybox timeout 5 lipc-set-prop com.lab126.appmgrd start app://com.lab126.booklet.home &&
             return 0

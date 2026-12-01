@@ -11,7 +11,7 @@ On the ~474 MiB Paperwhite 5, the native Java framework (`cvm`, upstart job `fra
 
 With `KINDLE_UI=stop`, the reader session stops `kppmainapp` and then `framework` with `initctl`, after the framework layer exists and before the cgroup is created. Only jobs reported `start/running` are touched. Each job is journaled in `kindle-ui.stopped` before it is stopped, so a failed or interrupted stop is still restarted. Xorg and awesome stay up; the foreground layer pauses and resumes them as before.
 
-After the stop, the session re-runs reader admission with `MemAvailable` plus two thirds of `SwapFree` (zram stores pages compressed, about 3:1). Low-RAM auto tiers extend to 288 MiB (≥ 320 MiB headroom) and 320 MiB (≥ 352 MiB). It keeps the larger budget, never a smaller one, and never reduces the 32 MiB host reserve.
+With `stop`, reader admission runs only after the stop (a pre-stop check refused a start at 181 MB available once the UI was back). Admission uses `MemAvailable` plus two thirds of `SwapFree` (zram stores pages compressed, about 3:1). Low-RAM auto tiers extend to 288 MiB (≥ 320 MiB headroom) and 320 MiB (≥ 352 MiB). It never reduces the 32 MiB host reserve. A refusal exits through recovery, which restarts the UI and requests home. `android-reader.sh` waits up to 90 s for admission instead of 5 s.
 
 The first PW5 run (session CJksyK) admitted 224 MiB; the host still had about 190 MB available while Android hit its cgroup limit 2.5 million times, and a first WeRead launch ANRed while CPU was 85% kernel. The cgroup limit, not host RAM, was the bottleneck. `memory-budget.txt` records `kindle_ui_stopped`.
 

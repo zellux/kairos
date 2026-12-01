@@ -45,13 +45,20 @@ fi
 [ -x "$A/kindle-loop-cache" ] && [ -x "$A/kindle-input-test" ]
 export APK
 lipc-get-prop com.lab126.powerd preventScreenSaver >"$READER/power.original"
-available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
-if ! android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}"; then
+memory_refused() {
     echo 'Not enough memory to start. Close other applications and try again.' >"$READER/startup.error"
     echo insufficient-memory >"$READER/exit.reason"
     exit 1
+}
+ui_mode=$(host_kindle_ui_mode)
+# With the native UI kept, refuse before touching any host state. When it will
+# be stopped, admission waits until it has released its memory; a refusal then
+# exits through recovery, which restarts the UI.
+if [ "$ui_mode" != stop ]; then
+    available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+    android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" || memory_refused
+    touch "$READER/manager.ready"
 fi
-touch "$READER/manager.ready"
 mkdir "$RUN/framework.lock"
 FRAMEWORK=$(mktemp -d /var/local/android-framework.XXXXXX) || { rmdir "$RUN/framework.lock"; exit 1; }
 chmod 0700 "$FRAMEWORK"
@@ -62,19 +69,13 @@ lipc-set-prop com.lab126.powerd preventScreenSaver 1
 # Host-wide settings are journaled in the framework layer, whose recovery
 # restores them even if this owner dies.
 host_overcommit_apply "$FRAMEWORK"
-host_kindle_ui_stop "$FRAMEWORK"
-if host_kindle_ui_stopped "$FRAMEWORK"; then
-    # Re-admit with the memory the native UI released (plus two thirds
-    # of free zram), never below the budget already admitted. The host reserve is
-    # unchanged.
-    admitted_mb=$budget_mb
-    admitted_available=$available
+if [ "$ui_mode" = stop ]; then
+    host_kindle_ui_stop "$FRAMEWORK"
+    # Count the memory the native UI released plus two thirds of free zram.
+    # The host reserve is unchanged.
     available=$(android_memory_lowram_headroom)
-    if ! android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" 2>/dev/null ||
-            [ "$budget_mb" -lt "$admitted_mb" ]; then
-        available=$admitted_available
-        android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}"
-    fi
+    android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" || memory_refused
+    touch "$READER/manager.ready"
 fi
 printf 'memory_mb=%s host_available_kib=%s reserve_kib=%s overcommit_original=%s kindle_ui_stopped=%s\n' \
     "$budget_mb" "$available" "$((reserve_mb * 1024))" \
