@@ -19,9 +19,11 @@ case "$HOME_MODE" in explicit|reuse) ;; *) exit 1 ;; esac
 BOOT_RANDOM=${ANDROID_READER_BOOT_RANDOM:-0}
 FONTS_RANDOM=${ANDROID_READER_FONTS_RANDOM:-0}
 RGB565=${ANDROID_READER_RGB565:-1}
+APPSLIM=${ANDROID_APPSLIM:-auto}
 for experiment in "$BOOT_RANDOM" "$FONTS_RANDOM" "$RGB565"; do
     case "$experiment" in 0|1) ;; *) exit 1 ;; esac
 done
+case "$APPSLIM" in auto|on|off) ;; *) exit 1 ;; esac
 reader_lease_alive "$READER"
 progress() {
     printf '%s\n' "$1" >"$READER/stage.tmp"
@@ -204,4 +206,8 @@ check_memory
 android /system/bin/setprop sys.kindle.reader_state reading
 android_phase "$READER" app.ready
 touch "$READER/app.ready"
+if [ "$APPSLIM" != off ] && [ -x "$SCRIPT_DIR/android-appslim.sh" ] && reader_lease_alive "$READER"; then
+    "$SCRIPT_DIR/android-appslim.sh" --auto --expect-init "$FRAMEWORK/init.identity" apply \
+        >"$READER/appslim.log" 2>&1 || true
+fi
 echo READER_APP_READY

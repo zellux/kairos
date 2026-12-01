@@ -106,6 +106,7 @@ The later [OPT-070 handoff candidate](070-native-startup-handoff-gap.md) address
 | OPT-082 | [Low-RAM permissive overcommit](082-host-overcommit.md) | Host VM setting | Implemented; device pending | overcommit_memory=1 during PW5 sessions, journaled and restored on recovery |
 | OPT-083 | [Stop native Kindle UI](083-kindle-ui-stop.md) | Host memory | Implemented; PW5 sleep/wake verified in emulator | Stop framework (cvm) and kppmainapp on PW5 (plus fallback on 1 GiB); Lua `com.lab126.kaf` stand-in keeps `powerd` sleep/wake working; restart on recovery |
 | OPT-084 | [Low-RAM zram swappiness](084-lowram-swappiness.md) | Host VM setting | Implemented; unit & PW5 emulator verified | Raise `vm.swappiness` to 100 during PW5 zram sessions, journaled and restored on recovery |
+| OPT-085 | [Reversible appslim](085-appslim.md) | App background memory | Implemented; offline tests & PW5 emulator verified | Disable dead-on-Kindle vendor push/telemetry receivers & services via `pm disable`, ledgered & reversible |
 
 ## Before vs. after: how much faster is it?
 
