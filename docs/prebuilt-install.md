@@ -10,42 +10,47 @@ Kairos is an unreleased **0.1 development build**. Treat prebuilt bundles as exp
 
 ### Tested hardware and firmware
 
-| Item | Tested configuration |
-|---|---|
-| Device | Kindle Colorsoft (SeaBreeze on Bellatrix4, MediaTek MT8512 dual Cortex-A7, 1 GiB RAM + 128 MiB swap) |
-| Panel | `/dev/fb0` via `hwtcon_v2`, 1272×1696 visible (300 dpi, 32-bpp RGBX) |
-| Input | `event1` (`pt_mt` touchscreen), `event0` (`bd71828-pwrkey` power button owned by Kindle `powerd`) |
-| Firmware | `5.19.5` (`058-juno_1905_seabreeze_bellatrix4-479428`) |
-| Kernel | `5.15.41-lab126` (`armv7l`, Binder protocol v8, `memfd`, namespaces, memory cgroup v1) |
-| Jailbreak prerequisites | Root SSH access, `SH_Integration` (`/var/local/kmc/kindlehf/bin/sh_integration_launcher`), standalone `FBInk` (`/mnt/us/libkh/bin/fbink`), BusyBox with `flock`. KOReader is **not** required. |
+| Item | Colorsoft (verified physical) | Paperwhite 5 / M2L3EK (experimental port) |
+|---|---|---|
+| Device | Kindle Colorsoft (`SeaBreeze` / `Bellatrix4`, MediaTek MT8512 dual Cortex-A7, 1 GiB RAM + 128 MiB swap) | Kindle Paperwhite 5 (`M2L3EK` / `Malbec` / `Bellatrix`, MediaTek MT8110 dual Cortex-A53 32-bit, ~474 MiB RAM + 128 MiB zram) |
+| Panel | `/dev/fb0` via `hwtcon_v2`, 1272×1696 visible (300 dpi, 32-bpp RGBX) | `/dev/fb0` via `hwtcon_v2`, 1236×1648 visible (300 dpi, 8-bpp `Y8` grayscale) |
+| Input | `event1` (`pt_mt` touchscreen), `event0` (`bd71828-pwrkey`) | `event1` (`pt_mt` 0..1235×0..1647), `event0` (`bd71828-pwrkey`) |
+| Firmware / Kernel | `5.19.5` / `5.15.41-lab126` (`armv7l`, 64-bit Binder v8, `F_SEAL_FUTURE_WRITE`) | `5.19.2` / `4.9.77-lab126` (`armv7l`, 32-bit Binder v7, `F_SEAL_WRITE` fallback) |
+| Storage layout | Single directory `/mnt/base-us/android` (`ext4`) | Split layout: runtime/scripts in `/var/local/kairos` (`ext3`), `system.img`/`data.img` in `/mnt/base-us/android` (`vfat,noexec`) |
+| Bundle target | `kairos-0.1-dev-<commit>-colorsoft.tar.gz` | `kairos-0.1-dev-<commit>-pw5.tar.gz` |
+| Jailbreak prerequisites | Root SSH access, `SH_Integration` (`/var/local/kmc/kindlehf/bin/sh_integration_launcher`), standalone `FBInk` (`/mnt/us/libkh/bin/fbink`), BusyBox with `flock`. KOReader is **not** required. | Same prerequisites. Exit KOReader before launching Kairos so the 512 MiB host retains maximum `MemAvailable`. |
 
 ### Verified scenarios
 
-- **Kindle Library launch and return (physical):** Opening **Kairos** from Kindle Library, native startup progress, cancelling during startup, and swiping down from the top edge to **Exit Kairos**, **Continue**, or **Return to apps**, restoring native Kindle Home cleanly.
-- **WeRead e-ink (`com.tencent.weread.eink` 2.1.2, ARMv7, unmodified signed APK) (physical):** QR login, online/cached book reading, page turns, top-edge pull-down exit menu, and short physical sleep/wake via the Kindle power button.
+- **Kindle Library launch and return (Colorsoft, physical):** Opening **Kairos** from Kindle Library, native startup progress, cancelling during startup, and swiping down from the top edge to **Exit Kairos**, **Continue**, or **Return to apps**, restoring native Kindle Home cleanly.
+- **WeRead e-ink (`com.tencent.weread.eink` 2.1.2, ARMv7, unmodified signed APK) (Colorsoft, physical):** QR login, online/cached book reading, page turns, top-edge pull-down exit menu, and short physical sleep/wake via the Kindle power button.
+- **Paperwhite 5 / M2L3EK bring-up (headless on device):** Split-storage `install-prebuilt.sh` into `/var/local/kairos` + `/mnt/base-us/android`, 32-bit Binder v7 container start (`init`/`logd`/`servicemanager`), Linux 4.9 `memfd` `F_SEAL_WRITE` fallback (`kindle_memfd_test`), offscreen software EGL/GLES + 1236×1648 `Y8` `gralloc.kindle.so` query (`kindle_graphics_test`), private `slirp4netns` networking, and full Android `sys.boot_completed=1` headless boot with 21 rendered frames at a 160 MiB cgroup budget. Physical foreground touch/display handoff and WeRead reading on M2L3EK remain pending.
 - **Orion Viewer (`0.97.4`, ARMv7) (virtual/headless):** Installation, data retention, virtual-display PDF rendering, page cycling, and return. Physical reading remains pending.
 - **Kairos App Manager (virtual/headless):** APK inbox inspection, install/cancel/update/downgrade/uninstall, private data retention across updates, and per-app storage reporting. Manual USB copy/eject ergonomics remain separate.
-- **Isolation and recovery (host + device):** Private mount/PID/UTS/IPC/network namespaces (`slirp4netns`), memory cgroup budget preserving a 64 MiB Kindle reserve, watchdog recovery after owner loss, and offline installer checks (`android/tests/test_prebuilt_install.py`).
+- **Isolation and recovery (host + device):** Private mount/PID/UTS/IPC/network namespaces (`slirp4netns`), memory cgroup budget preserving a host reserve (64 MiB on 1 GiB devices, 32 MiB on 512 MiB devices), watchdog recovery after owner loss, and offline installer checks (`android/tests/test_prebuilt_install.py`).
 
 ### Untested scenarios and known limitations
 
-- **Other Kindle models and firmware versions:** Untested. Different resolutions, touch event nodes, `hwtcon` interfaces, or kernel features will likely fail or require porting.
+- **Other Kindle models and firmware versions:** Untested. Different resolutions, touch event nodes, `hwtcon` interfaces, or kernel features will likely fail or require porting. Colorsoft and Paperwhite 5 bundles are **not** interchangeable (Binder v8 vs v7).
+- **Paperwhite 5 physical reading and 512 MiB headroom:** Physical display/touch handoff and third-party APK memory headroom (such as WeRead) on the ~474 MiB Paperwhite 5 remain experimental and require closing KOReader first.
 - **Long sessions, deep sleep, and battery impact:** Long-duration reading, extended suspend/hibernation, and battery drain remain unmeasured.
-- **Clean-device end-to-end prebuilt install:** The runtime, host scripts, and `data.img` expansion were validated on the development Colorsoft; a full physical install starting from a blank prebuilt `data.img` on a second Colorsoft has not been independently verified yet.
+- **Clean-device end-to-end prebuilt install:** The Colorsoft prebuilt bundle has not been independently verified on a second blank Colorsoft; the Paperwhite 5 prebuilt bundle passed fresh split installation on M2L3EK.
 - **App compatibility:** Apps must support Android 7.1 (API 25), ARMv7 (or universal), and CPU/software rendering. No GLES2/GPU acceleration, no Google Play Services, and no split `.apks`/`.xapk` bundles.
 
 ## Fresh installation
 
-The prebuilt installer refuses to overwrite an existing `/mnt/base-us/android` directory so it cannot clobber existing `data.img` state.
+The prebuilt installer refuses to overwrite an existing `/mnt/base-us/android` (or `/var/local/kairos` on split-storage Kindles) so it cannot clobber existing `data.img` state. On devices where `/mnt/base-us` is `vfat`/`noexec` (such as Paperwhite 5), `install-prebuilt.sh` automatically installs the ~8 MiB runtime/scripts into `/var/local/kairos` (`ext3`) and keeps `system.img`/`data.img` in `/mnt/base-us/android`.
 
 ### Storage requirements
 
-- Keep at least **1.2 GiB** free on `/mnt/base-us` while extracting and installing (~210 MiB archive + ~800 MiB installed files; delete the downloaded archive after installation).
+- Keep at least **1.2 GiB** free on `/mnt/base-us` while extracting and installing (~170–210 MiB archive + ~800 MiB installed images; delete the downloaded archive after installation). On split-storage Kindles, also keep at least **32 MiB** free on `/var/local`.
 - If you plan to install large apps such as WeRead and expand `data.img` from 256 MiB to 1 GiB, keep at least **1.5 GiB** free after installation for staging and backup.
 
 ### Steps
 
-1. Download `kairos-0.1-dev-<commit>-colorsoft.tar.gz` and `kairos-0.1-dev-<commit>-colorsoft.tar.gz.sha256` from the [GitHub Releases](https://github.com/zellux/kairos/releases) page.
+1. Download the bundle matching your Kindle model (`colorsoft` or `pw5`) and its `.sha256` file from the [GitHub Releases](https://github.com/zellux/kairos/releases) page:
+   - Colorsoft: `kairos-0.1-dev-<commit>-colorsoft.tar.gz`
+   - Paperwhite 5 (M2L3EK): `kairos-0.1-dev-<commit>-pw5.tar.gz`
 2. Verify the archive checksum on your computer:
 
 ```sh
