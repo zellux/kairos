@@ -53,6 +53,112 @@ HOST_KINDLE_UI_STOP_KEEP_APPMGRD_JOBS='kppmainapp framework'
 HOST_KINDLE_UI_ALLOWED_JOBS='appmgrd kppmainapp framework'
 HOST_KINDLE_UI_RESTORE_JOBS='appmgrd framework kppmainapp'
 
+# Minimal com.lab126.kaf stand-in while the native framework is stopped.
+# powerd queries com.lab126.kaf:frameworkStarted on power-button presses and
+# ignores the button as a splash screen when the service is absent.
+HOST_KAF_STANDIN_LUA=${HOST_KAF_STANDIN_LUA:-/usr/bin/lua}
+HOST_KAF_STANDIN_LUA_CODE='require("liblipclua")
+local handle, err_num, err_msg = lipc.init("com.lab126.kaf")
+if not handle then
+    io.stderr:write("kaf stand-in lipc.init failed: " .. tostring(err_num) .. " " .. tostring(err_msg) .. "\n")
+    os.exit(1)
+end
+local prop = handle:register_int_property("frameworkStarted", "r")
+if not prop then
+    io.stderr:write("kaf stand-in register_int_property failed\n")
+    os.exit(1)
+end
+prop.value = 1
+while true do
+    lipc.run_event_loop(60000)
+end'
+
+host_kaf_standin_executable() {
+    readlink -f "$HOST_KAF_STANDIN_LUA" 2>/dev/null || printf '%s\n' "$HOST_KAF_STANDIN_LUA"
+}
+host_kaf_standin_start_time() { process_start_time "$1"; }
+host_kaf_standin_exe() { readlink "/proc/$1/exe" 2>/dev/null; }
+host_kaf_standin_signal() { kill "$1" "$2" 2>/dev/null; }
+host_kaf_standin_ready() {
+    [ "$(busybox timeout 2 lipc-get-prop com.lab126.kaf frameworkStarted 2>/dev/null)" = 1 ]
+}
+host_kaf_standin_wait_tick() {
+    if busybox usleep 100000 2>/dev/null; then kaf_wait_increment=1
+    else sleep 1; kaf_wait_increment=10
+    fi
+}
+host_kaf_standin_launch() {
+    [ -x "$HOST_KAF_STANDIN_LUA" ] || return 1
+    setsid "$HOST_KAF_STANDIN_LUA" -e "$HOST_KAF_STANDIN_LUA_CODE" \
+        >"$1/kaf-standin.log" 2>&1 </dev/null &
+    kaf_pid=$!
+}
+
+host_kaf_standin_parse() {
+    [ -r "$1/kaf-standin.identity" ] || return 1
+    read -r kaf_pid kaf_stamp kaf_extra <"$1/kaf-standin.identity" || return 1
+    [ -z "$kaf_extra" ] || return 1
+    case "$kaf_pid:$kaf_stamp" in *[!0-9:]*|:*|*:) return 1 ;; esac
+    [ "$kaf_pid" -gt 1 ]
+}
+
+host_kaf_standin_matches() {
+    host_kaf_standin_parse "$1" || return 1
+    [ "$(host_kaf_standin_start_time "$kaf_pid")" = "$kaf_stamp" ] || return 1
+    [ "$(host_kaf_standin_exe "$kaf_pid")" = "$(host_kaf_standin_executable)" ]
+}
+
+host_kaf_standin_start() {
+    [ ! -e "$1/kaf-standin.identity" ] || return 1
+    kaf_pid=
+    if ! host_kaf_standin_launch "$1"; then
+        return 0
+    fi
+    kaf_stamp=$(host_kaf_standin_start_time "$kaf_pid" 2>/dev/null || true)
+    case "$kaf_pid:$kaf_stamp" in *[!0-9:]*|:*|*:) return 0 ;; esac
+    [ "$kaf_pid" -gt 1 ] || return 0
+    printf '%s %s\n' "$kaf_pid" "$kaf_stamp" >"$1/kaf-standin.identity.tmp" || return 1
+    mv "$1/kaf-standin.identity.tmp" "$1/kaf-standin.identity" || return 1
+    kaf_wait=0
+    while [ "$kaf_wait" -lt 50 ]; do
+        [ "$(host_kaf_standin_start_time "$kaf_pid" 2>/dev/null || true)" = "$kaf_stamp" ] || break
+        if host_kaf_standin_matches "$1" && host_kaf_standin_ready; then
+            touch "$1/kaf-standin.ready"
+            return 0
+        fi
+        host_kaf_standin_wait_tick
+        kaf_wait=$((kaf_wait + kaf_wait_increment))
+    done
+    echo 'kaf stand-in did not become ready; stopping it' >>"$1/kaf-standin.log"
+    host_kaf_standin_stop "$1"
+}
+
+host_kaf_standin_stop() {
+    [ -f "$1/kaf-standin.identity" ] || return 0
+    [ ! -e "$1/kaf-standin.stopped" ] || return 0
+    host_kaf_standin_parse "$1" || return 1
+    if host_kaf_standin_matches "$1"; then
+        host_kaf_standin_signal -TERM "$kaf_pid" || true
+        kaf_wait=0
+        while [ "$kaf_wait" -lt 50 ] && host_kaf_standin_matches "$1"; do
+            host_kaf_standin_wait_tick
+            kaf_wait=$((kaf_wait + kaf_wait_increment))
+        done
+        if host_kaf_standin_matches "$1"; then
+            host_kaf_standin_signal -KILL "$kaf_pid" || true
+            kaf_wait=0
+            while [ "$kaf_wait" -lt 20 ] && host_kaf_standin_matches "$1"; do
+                host_kaf_standin_wait_tick
+                kaf_wait=$((kaf_wait + kaf_wait_increment))
+            done
+        fi
+        if host_kaf_standin_matches "$1"; then
+            return 1
+        fi
+    fi
+    touch "$1/kaf-standin.stopped"
+}
+
 host_kindle_ui_mode() {
     case "${KINDLE_UI:-auto}" in
         auto) if android_memory_is_lowram; then echo stop; else echo fallback; fi ;;
@@ -94,10 +200,16 @@ host_kindle_ui_stop() {
             return 1
         fi
     done
+    if grep -qx framework "$host_session/kindle-ui.stopped" && ! host_job_running framework; then
+        host_kaf_standin_start "$host_session" || return 1
+    fi
     return 0
 }
 
 host_kindle_ui_restore() {
+    # Always release the com.lab126.kaf stand-in before restarting framework so
+    # cvm can reclaim the D-Bus name and frameworkStarted reflects the real UI.
+    host_kaf_standin_stop "$1" || return 1
     [ -f "$1/kindle-ui.stopped" ] || return 0
     [ ! -e "$1/kindle-ui.restored" ] || return 0
     host_ui_failed=0

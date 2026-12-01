@@ -189,3 +189,88 @@ echo screenSaver >"$T/power"
 ( PATH="$T/bin:$PATH"; reader_return_home )
 [ ! -s "$T/home_calls" ] || fail 'return home woke sleeping device'
 echo 'PASS: reader_return_home waits for frameworkStarted and respects sleep'
+
+# com.lab126.kaf stand-in: starts only when framework is stopped, is stopped
+# strictly before framework restarts, escalates TERM->KILL, and fails closed on
+# corrupt identity or an unkillable stand-in.
+host_kaf_standin_executable() { echo /usr/bin/lua; }
+host_kaf_standin_wait_tick() { kaf_wait_increment=25; }
+host_kaf_standin_launch() {
+    echo 'launch' >>"$T/kaf_events"
+    kaf_pid=4242
+    echo '4242 999 /usr/bin/lua' >"$T/kaf_proc"
+}
+host_kaf_standin_start_time() {
+    [ -r "$T/kaf_proc" ] || return 1
+    read -r kp ks ke <"$T/kaf_proc"
+    [ "$kp" = "$1" ] && echo "$ks"
+}
+host_kaf_standin_exe() {
+    [ -r "$T/kaf_proc" ] || return 1
+    read -r kp ks ke <"$T/kaf_proc"
+    [ "$kp" = "$1" ] && echo "$ke"
+}
+host_kaf_standin_ready() { [ "${KAF_READY:-1}" = 1 ]; }
+host_kaf_standin_signal() {
+    echo "signal $1 $2" >>"$T/kaf_events"
+    echo "kaf-signal $1 $2" >>"$T/initctl"
+    if [ "${KAF_STUCK:-0}" = 1 ]; then return 0; fi
+    if [ "$1" = -TERM ] && [ "${KAF_IGNORE_TERM:-0}" = 1 ]; then return 0; fi
+    rm -f "$T/kaf_proc"
+}
+
+printf 'kppmainapp\nframework\n' >"$T/running"
+mkdir "$T/k1"
+: >"$T/kaf_events"
+: >"$T/initctl"
+( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_kindle_ui_stop "$T/k1" keep-appmgrd )
+[ "$(cat "$T/k1/kaf-standin.identity")" = '4242 999' ] && [ -e "$T/k1/kaf-standin.ready" ] || fail 'kaf stand-in start'
+: >"$T/initctl"
+host_kindle_ui_restore "$T/k1"
+[ "$(grep -E '^(kaf-signal|start )' "$T/initctl" | tr '\n' ' ')" = 'kaf-signal -TERM 4242 start framework start kppmainapp ' ] ||
+    fail 'kaf stand-in stopped before framework restart'
+[ -e "$T/k1/kaf-standin.stopped" ] || fail 'kaf stand-in stopped marker'
+: >"$T/initctl"
+host_kindle_ui_restore "$T/k1"
+[ ! -s "$T/initctl" ] || fail 'kaf stand-in restored twice'
+
+# When framework was not running, no stand-in is started.
+echo kppmainapp >"$T/running"
+mkdir "$T/k2"
+: >"$T/kaf_events"
+( export KINDLE_UI=stop; host_kindle_ui_stop "$T/k2" keep-appmgrd )
+[ ! -e "$T/k2/kaf-standin.identity" ] && [ ! -s "$T/kaf_events" ] || fail 'kaf stand-in started without framework'
+
+# A stand-in that ignores TERM escalates to KILL before framework restarts.
+printf 'framework\n' >"$T/running"
+mkdir "$T/k3"
+( export KINDLE_UI=stop; host_kindle_ui_stop "$T/k3" keep-appmgrd )
+: >"$T/initctl"
+( export KAF_IGNORE_TERM=1; host_kindle_ui_restore "$T/k3" )
+[ "$(grep -E '^(kaf-signal|start )' "$T/initctl" | tr '\n' ' ')" = 'kaf-signal -TERM 4242 kaf-signal -KILL 4242 start framework ' ] ||
+    fail 'kaf stand-in TERM->KILL escalation'
+
+# An unkillable stand-in blocks framework restart; retry succeeds once it exits.
+printf 'framework\n' >"$T/running"
+mkdir "$T/k4"
+( export KINDLE_UI=stop; host_kindle_ui_stop "$T/k4" keep-appmgrd )
+: >"$T/initctl"
+if ( export KAF_STUCK=1; host_kindle_ui_restore "$T/k4" ); then fail 'stuck stand-in allowed framework start'; fi
+if grep -q '^start framework' "$T/initctl"; then fail 'framework started while stand-in alive'; fi
+host_kindle_ui_restore "$T/k4"
+grep -qx framework "$T/running" || fail 'retried restore after stand-in exited'
+
+# A corrupt stand-in identity fails closed before restarting framework.
+printf 'framework\n' >"$T/running"
+mkdir "$T/k5"
+echo framework >"$T/k5/kindle-ui.stopped"
+echo 'bad identity' >"$T/k5/kaf-standin.identity"
+if host_kindle_ui_restore "$T/k5"; then fail 'corrupt stand-in identity accepted'; fi
+
+# A stand-in that never becomes ready is stopped and not left running.
+printf 'framework\n' >"$T/running"
+mkdir "$T/k6"
+( export KINDLE_UI=stop KAF_READY=0; host_kindle_ui_stop "$T/k6" keep-appmgrd )
+[ ! -e "$T/k6/kaf-standin.ready" ] && [ -e "$T/k6/kaf-standin.stopped" ] && [ ! -e "$T/kaf_proc" ] ||
+    fail 'unready stand-in cleaned up'
+echo 'PASS: com.lab126.kaf stand-in is journaled, ordered before framework restart and fails closed'

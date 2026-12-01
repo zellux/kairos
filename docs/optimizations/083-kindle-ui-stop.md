@@ -17,6 +17,12 @@ The first PW5 run (session CJksyK) admitted 224 MiB; the host still had about 19
 
 `android-framework-recover.sh` restarts the journaled jobs in canonical startup order (`appmgrd` if stopped, then `framework`, then `kppmainapp`). This happens after the container stops and after the foreground layer has resumed Xorg/awesome, and before overcommit is restored. Every job is attempted. A failed start leaves recovery incomplete so the watchdog retries it. `kindle-ui.restored` makes the restart happen once, and the journal only accepts the known job names. After a UI restart, `reader_return_home` waits for `com.lab126.kaf frameworkStarted` to become `1` (up to about 90 s, skipping if asleep) before sending the `appmgrd` home request; sending it earlier returns exit status 0 while `appmgrd` drops it with `framework_not_initialized`.
 
+### Power button and sleep/wake while `framework` is stopped
+
+On Kindle firmware, `powerd` queries `com.lab126.kaf:frameworkStarted` when handling power-button presses. When `framework` (`cvm`) is stopped, `com.lab126.kaf` disappears from D-Bus and `powerd` logs `Splash screen is on. Ignoring power button`, silently breaking sleep and screensaver transitions.
+
+To keep native power-button sleep/wake working while `framework` is stopped, `host_kindle_ui_stop` starts a minimal `/usr/bin/lua` stand-in (using Kindle's built-in `liblipclua.so`, ~2.7 MiB RSS) that claims `com.lab126.kaf` and publishes read-only integer property `frameworkStarted = 1`. Its PID and start time are journaled in `kaf-standin.identity`, and `kaf-standin.ready` is written only after verifying `lipc-get-prop com.lab126.kaf frameworkStarted` returns `1`. Before restarting `framework`, `host_kindle_ui_restore` always stops and verifies exit of the stand-in (`TERM`, escalating to `KILL`, marked `kaf-standin.stopped`) so `cvm` reclaims `com.lab126.kaf` cleanly and `reader_return_home` observes the real framework's `frameworkStarted = 1`. Native `blanket` draws the screensaver over Xorg/awesome with `framework`, `kppmainapp`, and `appmgrd` all stopped.
+
 ## Policy
 
 `KINDLE_UI=auto|stop|fallback|keep`. `auto` (default) resolves to `stop` on the low-RAM profile (512 MiB) and `fallback` on standard 1 GiB devices (keeps the native UI when `MemAvailable` already meets the 448 MiB admission threshold, and automatically stops it before re-running admission when headroom is short, such as on newer Colorsoft 5.20.x firmware).
@@ -26,7 +32,8 @@ The first PW5 run (session CJksyK) admitted 224 MiB; the host still had about 19
 | Date / session / version | Configuration | Samples n | Metric and unit | Correctness / recovery |
 |---|---|---:|---|---|
 | 2026-11-30 | Host unit test `tests/host-memory-test.sh` | 1 | Journal/stop/restart/retry contract | Pass |
-| Pending | PW5, KINDLE_UI keep vs stop | 0 | MemAvailable KiB before/after stop, selected budget, startup, OOM | Not tested |
+| 2026-12-01 | PW5 emulator (`5.19.2`, `KINDLE_UI=stop`, `kaf` stand-in) | 1 | `powerButton 1` sleep (1.87 s) -> native `blanket` screensaver -> `powerButton 1` wake (1.98 s) -> Kairos frame restored | Pass (`power.journal`: `native-sleep`, `native-wake`; QMP screenshots verified) |
+| Pending | Physical PW5 sleep/wake + extended suspend | 0 | Physical power button sleep/wake and suspend resume | Not tested |
 
 ## Conclusion and limits
 
