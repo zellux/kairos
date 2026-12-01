@@ -19,7 +19,7 @@ The first PW5 run (session CJksyK) admitted 224 MiB; the host still had about 19
 
 ## Policy
 
-`KINDLE_UI=auto|stop|keep`. `auto` (default) stops on the low-RAM profile and keeps the UI otherwise.
+`KINDLE_UI=auto|stop|fallback|keep`. `auto` (default) resolves to `stop` on the low-RAM profile (512 MiB) and `fallback` on standard 1 GiB devices (keeps the native UI when `MemAvailable` already meets the 448 MiB admission threshold, and automatically stops it before re-running admission when headroom is short, such as on newer Colorsoft 5.20.x firmware).
 
 ## Results
 

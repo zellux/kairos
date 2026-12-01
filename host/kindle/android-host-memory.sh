@@ -55,9 +55,9 @@ HOST_KINDLE_UI_RESTORE_JOBS='appmgrd framework kppmainapp'
 
 host_kindle_ui_mode() {
     case "${KINDLE_UI:-auto}" in
-        auto) if android_memory_is_lowram; then echo stop; else echo keep; fi ;;
-        stop|keep) echo "$KINDLE_UI" ;;
-        *) echo 'KINDLE_UI must be auto, stop or keep' >&2; return 1 ;;
+        auto) if android_memory_is_lowram; then echo stop; else echo fallback; fi ;;
+        stop|fallback|keep) echo "$KINDLE_UI" ;;
+        *) echo 'KINDLE_UI must be auto, stop, fallback or keep' >&2; return 1 ;;
     esac
 }
 
@@ -69,19 +69,27 @@ host_job_running() {
 }
 
 host_kindle_ui_stop() {
+    host_session=$1
+    shift
+    host_force=0
+    host_stop_jobs=$HOST_KINDLE_UI_STOP_JOBS
+    for host_arg in "$@"; do
+        case "$host_arg" in
+            keep-appmgrd) host_stop_jobs=$HOST_KINDLE_UI_STOP_KEEP_APPMGRD_JOBS ;;
+            force) host_force=1 ;;
+            *) echo "Unknown host_kindle_ui_stop option: $host_arg" >&2; return 1 ;;
+        esac
+    done
     host_mode=$(host_kindle_ui_mode) || return 1
-    [ "$host_mode" = stop ] || return 0
-    [ ! -e "$1/kindle-ui.stopped" ] || return 1
-    case "${2:-}" in
-        '') host_stop_jobs=$HOST_KINDLE_UI_STOP_JOBS ;;
-        keep-appmgrd) host_stop_jobs=$HOST_KINDLE_UI_STOP_KEEP_APPMGRD_JOBS ;;
-        *) echo "Unknown host_kindle_ui_stop option: $2" >&2; return 1 ;;
-    esac
-    : >"$1/kindle-ui.stopped" || return 1
+    if [ "$host_mode" != stop ]; then
+        [ "$host_force" = 1 ] && [ "$host_mode" = fallback ] || return 0
+    fi
+    [ ! -e "$host_session/kindle-ui.stopped" ] || return 1
+    : >"$host_session/kindle-ui.stopped" || return 1
     for host_job in $host_stop_jobs; do
         host_job_running "$host_job" || continue
         # Journal before stopping, so a failure mid-stop is still restarted.
-        printf '%s\n' "$host_job" >>"$1/kindle-ui.stopped" || return 1
+        printf '%s\n' "$host_job" >>"$host_session/kindle-ui.stopped" || return 1
         if ! host_initctl stop "$host_job" >/dev/null && host_job_running "$host_job"; then
             return 1
         fi

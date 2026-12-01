@@ -121,6 +121,22 @@ host_kindle_ui_restore "$T/u8"
 if ( export ANDROID_HOST_MEMTOTAL_KIB=485604; host_kindle_ui_stop "$T/u9" bogus 2>/dev/null ); then
     fail 'invalid ui stop option'
 fi
+
+# Standard 1 GiB profile defaults to fallback: non-forced stop leaves the UI
+# alone, forced stop stops it (respecting keep-appmgrd), and explicit keep
+# refuses even forced stops.
+printf 'appmgrd\nkppmainapp\nframework\n' >"$T/running"
+mkdir "$T/u10" "$T/u11" "$T/u12"
+[ "$(export ANDROID_HOST_MEMTOTAL_KIB=1000000; host_kindle_ui_mode)" = fallback ] || fail 'standard auto mode'
+( export ANDROID_HOST_MEMTOTAL_KIB=1000000; host_kindle_ui_stop "$T/u10" )
+[ ! -e "$T/u10/kindle-ui.stopped" ] || fail 'unforced fallback stopped ui'
+( export ANDROID_HOST_MEMTOTAL_KIB=1000000 KINDLE_UI=keep; host_kindle_ui_stop "$T/u11" force )
+[ ! -e "$T/u11/kindle-ui.stopped" ] || fail 'keep overridden by force'
+( export ANDROID_HOST_MEMTOTAL_KIB=1000000; host_kindle_ui_stop "$T/u12" force keep-appmgrd )
+[ "$(tr '\n' ' ' <"$T/u12/kindle-ui.stopped")" = 'kppmainapp framework ' ] &&
+    [ "$(cat "$T/running")" = appmgrd ] || fail 'forced fallback stop'
+host_kindle_ui_restore "$T/u12"
+[ "$(tr '\n' ' ' <"$T/running")" = 'appmgrd framework kppmainapp ' ] || fail 'forced fallback restore'
 echo 'PASS: Kindle UI jobs are journaled, restarted in canonical order and retried'
 
 # reader_return_home waits for frameworkStarted=1 after a UI restart before

@@ -51,13 +51,21 @@ memory_refused() {
     exit 1
 }
 ui_mode=$(host_kindle_ui_mode)
-# With the native UI kept, refuse before touching any host state. When it will
-# be stopped, admission waits until it has released its memory; a refusal then
-# exits through recovery, which restarts the UI.
-if [ "$ui_mode" != stop ]; then
+ui_stop_now=0
+# With the native UI kept, refuse before touching any host state. In fallback
+# mode (standard 1 GiB devices under KINDLE_UI=auto), keep the native UI when
+# MemAvailable already meets admission, and stop it only when headroom is short.
+if [ "$ui_mode" = stop ]; then
+    ui_stop_now=1
+else
     available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
-    android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" || memory_refused
-    touch "$READER/manager.ready"
+    if android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}"; then
+        touch "$READER/manager.ready"
+    elif [ "$ui_mode" = fallback ]; then
+        ui_stop_now=1
+    else
+        memory_refused
+    fi
 fi
 mkdir "$RUN/framework.lock"
 FRAMEWORK=$(mktemp -d /var/local/android-framework.XXXXXX) || { rmdir "$RUN/framework.lock"; exit 1; }
@@ -69,17 +77,21 @@ lipc-set-prop com.lab126.powerd preventScreenSaver 1
 # Host-wide settings are journaled in the framework layer, whose recovery
 # restores them even if this owner dies.
 host_overcommit_apply "$FRAMEWORK"
-if [ "$ui_mode" = stop ]; then
+if [ "$ui_stop_now" = 1 ]; then
     # A Library launch keeps sh_integration_launcher inside appmgrd's process
     # group (and KPPMainApp is already paused), so leave appmgrd running there.
     if [ -f "$READER/native.launcher" ]; then
-        host_kindle_ui_stop "$FRAMEWORK" keep-appmgrd
+        host_kindle_ui_stop "$FRAMEWORK" force keep-appmgrd
     else
-        host_kindle_ui_stop "$FRAMEWORK"
+        host_kindle_ui_stop "$FRAMEWORK" force
     fi
-    # Count the memory the native UI released plus two thirds of free zram.
-    # The host reserve is unchanged.
-    available=$(android_memory_lowram_headroom)
+    if android_memory_is_lowram; then
+        # Count the memory the native UI released plus two thirds of free zram.
+        # The host reserve is unchanged.
+        available=$(android_memory_lowram_headroom)
+    else
+        available=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+    fi
     android_reader_memory_budget "$available" "${ANDROID_READER_MEMORY_MB:-auto}" || memory_refused
     touch "$READER/manager.ready"
 fi
