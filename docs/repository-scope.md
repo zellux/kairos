@@ -10,4 +10,4 @@ The project adopted the Android route on 2026-10-29 and removed the separate nat
 
 The C/C++ graphics HAL, container bootstrap, loop-I/O helper and input probes under `android/device/` are Android hardware integration, not the retired application. The Java launcher, manager and controls remain. The scripts under `android/kindle/` provide indispensable native launch, touch/display ownership, sleep/wake and ordered recovery around the Android environment. AOSP's `frameworks/native` patches are also unrelated to the abandoned WeRead client.
 
-The `poc/` Binder/device experiments document the foundation of the current Android route and remain as historical reference. `notes.md` summarizes the early development and validation history. Current usage starts from the root README and app-manager guide.
+The early Binder/device PoC and initial bring-up notes remain preserved in Git history. Current usage starts from the root README, prebuilt install guide, and app-manager guide.

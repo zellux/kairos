@@ -1,5 +1,5 @@
 # Android 7.1 userspace running in a container on a jailbroken Kindle
-# (MediaTek, 2x Cortex-A7, Amazon 5.15 kernel). See poc/README.md.
+# (MediaTek, 2x Cortex-A7, Amazon 5.15 kernel).
 
 TARGET_ARCH := arm
 TARGET_ARCH_VARIANT := armv7-a-neon

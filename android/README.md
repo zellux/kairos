@@ -1,12 +1,12 @@
 # Building and testing Android on Kindle
 
-This guide covers the AOSP build, packaging, and historical bring-up diagnostics. For the production Library entry, shared session, and return to native Home, see [launch and return](../docs/launch-and-return.md). See the [bring-up log](../notes.md), [Binder and device notes](../poc/README.md), and [reading benchmark protocol](../docs/performance-bench.md) for validation and limitations.
+This guide covers the AOSP build, packaging, and historical bring-up diagnostics. For the production Library entry, shared session, and return to native Home, see [launch and return](../docs/launch-and-return.md). See the [reading benchmark protocol](../docs/performance-bench.md) for validation and limitations.
 
 The base `android-start.sh` configuration runs init, the property service, logd, and servicemanager. SurfaceFlinger is a disabled, oneshot service available to explicit tests. A successful start requires logd and servicemanager to report running. The base configuration leaves zygote, the launcher, and netd stopped. The historical framework and foreground diagnostics below add services under controlled conditions.
 
 ## Build and package
 
-Prepare an x86-64 Linux build host with Docker and an AOSP checkout at `~/aosp/src` pinned to `android-7.1.2_r39`. See [build host setup](../poc/README.md#build-host-setup) for the source and image commands. From the Kairos checkout, sync the device tree and patches. The script skips already-applied patches. Each remote build, packaging, or fixture script also accepts a positional SSH target in place of `KAIROS_BUILD_HOST`. For the AOT script, the host argument follows the compiler filter.
+Prepare an x86-64 Linux build host with Docker (`docker/Dockerfile`) and an AOSP checkout at `~/aosp/src` pinned to `android-7.1.2_r39`. From the Kairos checkout, sync the device tree and patches. The script skips already-applied patches. Each remote build, packaging, or fixture script also accepts a positional SSH target in place of `KAIROS_BUILD_HOST`. For the AOT script, the host argument follows the compiler filter.
 
 ```sh
 export KAIROS_BUILD_HOST=builder.example.com
@@ -149,7 +149,7 @@ Stop other container or display tests first. These modes require at least 384 Mi
 
 ## WeRead APK validation
 
-The tested signed package is `com.tencent.weread.eink` 2.1.2 (version code 10245900, minimum API 24, ARMv7 support). See the [development log](../notes.md#apk-installation-and-framework-compatibility) for the APK and signing certificate hashes. Stage your own APK under the installation's `apks` directory and verify its checksum. An initial 256 MiB data image can be expanded with `android-grow-data.sh` while stopped. The script preserves a verified original and checks the resized copy before replacement.
+The tested signed package is `com.tencent.weread.eink` 2.1.2 (version code 10245900, minimum API 24, ARMv7 support). Stage your own APK under the installation's `apks` directory and verify its checksum. An initial 256 MiB data image can be expanded with `android-grow-data.sh` while stopped. The script preserves a verified original and checks the resized copy before replacement.
 
 ```sh
 ANDROID_TEST_APK=/mnt/base-us/android/apks/04d86bcdc1bbd77cab4ecc4d1c04e869d76dbabc79c60c52a707c64fc3e4b75f/weread-eink.apk \
